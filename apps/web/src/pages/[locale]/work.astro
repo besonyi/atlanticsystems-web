@@ -1,0 +1,15 @@
+---
+import ListPage from '../../components/ListPage.astro'
+import type { Locale } from '../../i18n/locales'
+import { t } from '../../i18n/ui'
+import { everyLocale, listFor } from '../../lib/paths'
+
+export const getStaticPaths = everyLocale
+const locale = Astro.params.locale as Locale
+const { availableLocales } = Astro.props
+// Shown only once switched on in the editor (the founders decide).
+const shown = { 'where[showOnSite][equals]': 'true' }
+const partners = await listFor('partners', locale, shown, false)
+const press = await listFor('press-mentions', locale, shown, false)
+---
+<ListPage locale={locale} title={t(locale, 'work')} path="work/" availableLocales={availableLocales} items={[...partners, ...press]} linkTo={null} />

@@ -1,0 +1,20 @@
+---
+import Base from '../../../layouts/Base.astro'
+import { localePath, type Locale } from '../../../i18n/locales'
+import { t } from '../../../i18n/ui'
+import { everyLocale } from '../../../lib/paths'
+
+export const getStaticPaths = everyLocale
+const locale = Astro.params.locale as Locale
+const { availableLocales } = Astro.props
+---
+<Base locale={locale} title={t(locale, 'company')} availableLocales={availableLocales} path="company/">
+  <!-- design: Catalin. About text goes here. -->
+  <section class="wrap" style="padding-block: var(--space-6)">
+    <h1>{t(locale, 'company')}</h1>
+    <ul>
+      <li><a href={localePath(locale, 'company', 'leadership')}>{t(locale, 'leadership')}</a></li>
+      <li><a href={localePath(locale, 'company', 'offices')}>{t(locale, 'offices')}</a></li>
+    </ul>
+  </section>
+</Base>

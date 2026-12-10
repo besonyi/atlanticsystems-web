@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro'
+import type { Locale } from '../i18n/locales'
+import type { Doc } from '../lib/paths'
+
+interface Props {
+  locale: Locale
+  doc: Doc
+  availableLocales: Locale[]
+  path: string
+}
+const { locale, doc, availableLocales, path } = Astro.props
+const title = doc.seo?.metaTitle || doc.title || doc.name || ''
+---
+<Base locale={locale} title={title} description={doc.seo?.metaDescription ?? doc.summary ?? undefined} availableLocales={availableLocales} path={path}>
+  <!-- design: Catalin -->
+  <article class="wrap doc">
+    <h1>{doc.title ?? doc.name}</h1>
+    {doc.summary && <p class="summary">{doc.summary}</p>}
+    {doc.bodyHtml && <div class="body" set:html={doc.bodyHtml} />}
+    <slot />
+  </article>
+</Base>
+<style>
+  .doc { padding-block: var(--space-6); }
+  .summary { font-size: var(--fs-h3); color: var(--c-ink-muted); }
+</style>

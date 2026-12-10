@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro'
+import BookACall from '../../components/BookACall.astro'
+import type { Locale } from '../../i18n/locales'
+import { t } from '../../i18n/ui'
+import { everyLocale } from '../../lib/paths'
+import { PUBLIC_EMAIL } from '../../lib/settings'
+
+export const getStaticPaths = everyLocale
+const locale = Astro.params.locale as Locale
+const { availableLocales } = Astro.props
+---
+<Base locale={locale} title={t(locale, 'contact')} availableLocales={availableLocales} path="contact/">
+  <!-- design: Catalin -->
+  <section class="wrap" style="padding-block: var(--space-6)">
+    <h1>{t(locale, 'contact')}</h1>
+    <!-- Cal.com embed (round robin Adrian / Ștefan) replaces this button. -->
+    <BookACall locale={locale} />
+    <!-- Enquiry form, below the calendar: posts to /api/forms/enquiry (ADR 0003) once the endpoint exists. -->
+    <!-- Urgent security incident form: posts to /api/forms/incident once the endpoint exists. -->
+    <p><a href={`mailto:${PUBLIC_EMAIL}`}>{PUBLIC_EMAIL}</a></p>
+  </section>
+</Base>

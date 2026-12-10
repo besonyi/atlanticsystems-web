@@ -1,0 +1,12 @@
+---
+import DocPage from '../../../../components/DocPage.astro'
+import type { Locale } from '../../../../i18n/locales'
+import { staticPathsFor, type Doc } from '../../../../lib/paths'
+
+type Service = Doc & { serviceArea: { slug: string } }
+export const getStaticPaths = () =>
+  staticPathsFor<Service>('services', 'service', { params: (s) => ({ area: s.serviceArea.slug }) })
+const locale = Astro.params.locale as Locale
+const { doc, availableLocales } = Astro.props as { doc: Service; availableLocales: Locale[] }
+---
+<DocPage locale={locale} doc={doc} availableLocales={availableLocales} path={`services/${doc.serviceArea.slug}/${doc.slug}/`} />

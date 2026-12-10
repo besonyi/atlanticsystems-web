@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro'
+import { localePath, type Locale } from '../i18n/locales'
+import type { Doc } from '../lib/paths'
+
+interface Props {
+  locale: Locale
+  title: string
+  path: string
+  availableLocales: Locale[]
+  items: Doc[]
+  /** Path segments for an item's link, or null for no link. */
+  linkTo?: ((doc: Doc) => string[]) | null
+}
+const { locale, title, path, availableLocales, items, linkTo } = Astro.props
+---
+<Base locale={locale} title={title} availableLocales={availableLocales} path={path}>
+  <!-- design: Catalin -->
+  <section class="wrap list">
+    <h1>{title}</h1>
+    <slot name="intro" />
+    {items.length > 0 && (
+      <ul>
+        {items.map((doc) => (
+          <li>
+            {linkTo ? <a href={localePath(locale, ...linkTo(doc))}>{doc.title ?? doc.name}</a> : <span>{doc.title ?? doc.name}</span>}
+            {doc.summary && <p class="muted">{doc.summary}</p>}
+          </li>
+        ))}
+      </ul>
+    )}
+    <slot />
+  </section>
+</Base>
+<style>
+  .list { padding-block: var(--space-6); }
+  ul { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
+  li a { font-size: var(--fs-h3); font-weight: 600; text-decoration: none; display: inline-flex; min-height: 44px; align-items: center; }
+</style>

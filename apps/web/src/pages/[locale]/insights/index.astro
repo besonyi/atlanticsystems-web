@@ -1,0 +1,12 @@
+---
+import ListPage from '../../../components/ListPage.astro'
+import type { Locale } from '../../../i18n/locales'
+import { t } from '../../../i18n/ui'
+import { everyLocale, listFor } from '../../../lib/paths'
+
+export const getStaticPaths = everyLocale
+const locale = Astro.params.locale as Locale
+const { availableLocales } = Astro.props
+const items = await listFor('articles', locale, { sort: '-publishedAt' })
+---
+<ListPage locale={locale} title={t(locale, 'insights')} path="insights/" availableLocales={availableLocales} items={items} linkTo={(d) => ['insights', d.slug]} />

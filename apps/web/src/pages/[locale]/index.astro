@@ -1,12 +1,47 @@
 ---
 import Base from '../../layouts/Base.astro'
-import { LOCALES, type Locale } from '../../i18n/locales'
+import BookACall from '../../components/BookACall.astro'
+import { localePath, type Locale } from '../../i18n/locales'
+import { t } from '../../i18n/ui'
+import { everyLocale, listFor } from '../../lib/paths'
 
-export function getStaticPaths() {
-  return LOCALES.map((locale) => ({ params: { locale } }))
-}
+export const getStaticPaths = everyLocale
 const locale = Astro.params.locale as Locale
+const { availableLocales } = Astro.props
+// The brief: three equal service areas first, then the product, then Book a call.
+const areas = await listFor('service-areas', locale)
+const products = await listFor('products', locale)
 ---
-<Base locale={locale} title="Atlantic Systems" availableLocales={[...LOCALES]} path="">
-  <section class="wrap"><h1>Atlantic Systems</h1></section>
+<Base locale={locale} title={t(locale, 'tagline')} availableLocales={availableLocales} path="">
+  <!-- design: Catalin -->
+  <section class="wrap hero">
+    <h1>Atlantic Systems</h1>
+    <p class="muted">{t(locale, 'tagline')}</p>
+    <BookACall locale={locale} />
+  </section>
+  {areas.length > 0 && (
+    <section class="wrap">
+      <h2>{t(locale, 'services')}</h2>
+      <ul class="equal">
+        {areas.map((a) => <li><a href={localePath(locale, 'services', a.slug)}>{a.title}</a>{a.summary && <p class="muted">{a.summary}</p>}</li>)}
+      </ul>
+    </section>
+  )}
+  {products.length > 0 && (
+    <section class="wrap">
+      <h2>{t(locale, 'products')}</h2>
+      <ul>
+        {products.map((p) => <li><a href={localePath(locale, 'products', p.slug)}>{p.title}</a>{p.summary && <p class="muted">{p.summary}</p>}</li>)}
+      </ul>
+    </section>
+  )}
+  <section class="wrap close">
+    <BookACall locale={locale} />
+  </section>
 </Base>
+<style>
+  section { padding-block: var(--space-6); }
+  .equal { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-4); list-style: none; padding: 0; }
+  ul { list-style: none; padding: 0; }
+  li a { font-size: var(--fs-h3); font-weight: 600; text-decoration: none; display: inline-flex; min-height: 44px; align-items: center; }
+</style>

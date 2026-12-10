@@ -1,0 +1,14 @@
+---
+import DocPage from '../../../components/DocPage.astro'
+import BookACall from '../../../components/BookACall.astro'
+import type { Locale } from '../../../i18n/locales'
+import { staticPathsFor, type Doc } from '../../../lib/paths'
+
+export const getStaticPaths = () => staticPathsFor('products', 'slug')
+const locale = Astro.params.locale as Locale
+const { doc, availableLocales } = Astro.props as { doc: Doc; availableLocales: Locale[] }
+---
+<DocPage locale={locale} doc={doc} availableLocales={availableLocales} path={`products/${doc.slug}/`}>
+  <!-- Screenshots of the Iris console go here, with demo data (brief). -->
+  <BookACall locale={locale} kind="demo" />
+</DocPage>
