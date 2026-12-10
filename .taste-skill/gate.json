@@ -1,0 +1,378 @@
+{
+ "start": "2026-12-10T19:15:52.180Z",
+ "round": 2,
+ "idle": 0,
+ "errors": 0,
+ "status": "pass",
+ "history": [
+  {
+   "at": "2026-12-10T20:25:06.429Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 5,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-10T20:27:23.522Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 1,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-10T20:39:48.028Z",
+   "mode": "manual",
+   "status": "pass",
+   "fails": 0,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "apps/web/dist/en/index.html",
+  "url": null,
+  "root": "apps/web/dist",
+  "kind": "software",
+  "category": "Cybersecurity and software engineering services",
+  "primary": "Book a call",
+  "rounds": 3,
+  "start": "2026-12-10T19:15:52.180Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "roundKey": "06f7796bfdff76c1:b80eb972",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "81ae30a008a65dfe",
+ "page": "apps/web/dist/en/index.html",
+ "found": {
+  "fails": [
+   {
+    "check": "nav",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > a.nav__logo.brand \"Atlantic Systems · Cybersecurity & Engin\"",
+    "msg": "nav link wraps to a second line",
+    "fix": "make the nav one bar from the content's left edge to its right edge, with every link and action inside it",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "nav"
+    ],
+    "wheres": [
+     "header.nav.nav--centre > div.wrap.nav__bar > a.nav__logo.brand \"Atlantic Systems · Cybersecurity & Engin\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "div.wrap > div.closing__cta.close--word > div.section-head--split > a.btn.btn--primary \"Book a call\"",
+    "msg": "starts \"color\" (0.1 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "div.wrap > div.closing__cta.close--word > div.section-head--split > a.btn.btn--primary \"Book a call\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "div.span-2.footer__col:nth-of-type(5) > ul > li:nth-of-type(1) > a \"Contact\"",
+    "msg": "starts \"color\" (0.1 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "div.span-2.footer__col:nth-of-type(5) > ul > li:nth-of-type(1) > a \"Contact\""
+    ]
+   },
+   {
+    "check": "dark-ground",
+    "where": "section#iris > div.wrap > div.ui.app",
+    "msg": "the ground behind the UI is only 1.0:1 lighter than its card (0.2% against 0.2% luminance; needs 3:1)",
+    "fix": "light the ground behind the UI (a daylight data-fx-palette): at least 3:1 against the card",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "dark-ground"
+    ],
+    "wheres": [
+     "section#iris > div.wrap > div.ui.app"
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "scroll-reveal",
+    "where": "section#trust > div.wrap > p.mo-wh__text \"Atlantic Systems is certified to ISO/IEC\"",
+    "msg": "starts \"color\" (0.2 s) the moment it is scrolled into view (an IntersectionObserver) on span.mo-w:nth-of-type(1) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-headings",
+    "where": "h2#trust-h \"ISO certifications\"",
+    "msg": "\"ISO certifications\" names no product, part, place or section (the one brand line a page may have)",
+    "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "off-grid",
+    "where": "nav.lang.lang--footer > ul > li:nth-of-type(1) > a \"EN English\"",
+    "msg": "left edge at 729px, 3px off a common edge of its section at 732px (4 elements, like li:nth-of-type(3))",
+    "fix": "move it onto the page margin, or the column edge its section uses",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(5) > span.ui-avatar \"FI\"",
+    "msg": "17 lines of text in drawn mocks read under 4.5:1 (6 colour pairs), the worst \"FI\" in #ab7a7b on #413236 at 3.35:1",
+    "fix": "lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "main#main > section.hero.hero--split / section#areas",
+    "msg": "uneven space at the edge of a band: 64px outside its edge, 115px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-credit",
+    "where": "(the page text)",
+    "msg": "1 library source (wikimedia): the page credits wikimedia; confirm each shows the client's own product, place or people",
+    "fix": "confirm the library photograph shows the client's own product, place or people; otherwise replace it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-family",
+    "where": "header.nav.nav--centre",
+    "msg": "the nav's links come in 2 sizes (15, 13px)",
+    "fix": "keep one nav on every screen: the same bar, fill, links and type",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > a.skip-link \"Skip to content\"",
+    "msg": "\"Skip to content\" opens a section headed \"Cybersecurity and software engineering\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "label-centre",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"Book a call\"",
+    "msg": "its label sits 18px off-centre (25px of room at the left, 43px at the right)",
+    "fix": "centre the label in its button, or fill the empty side with an icon",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fade-cut",
+    "where": "div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(9) > span.ui-avatar \"BA\"",
+    "msg": "3 lines of div.ui.ui-panel fade out under its edge (\"BA\", \"Ransomware staging\", \"Done\"): drawn at a fraction of #99875f on #3a362c, half-erased",
+    "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "button-contrast",
+    "where": "div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary \"See the services\"",
+    "msg": "the button \"See the services\" (#10141a) stands only 1.08:1 off the ground around it: it reads as part of the ground, or as switched off",
+    "fix": "give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "loop-cycle",
+    "where": "section#iris > div.wrap > div.ui.app > div.app__pane.app__pane--open",
+    "msg": "a fragment loop of 1.6 s: under the 2.5-4 s cycle, it reads as blinking",
+    "fix": "set the loop's cycle to 2.5-4 s (--m-cycle) with every keyframe on it, repeating",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "action-repeat",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"book a call\"",
+    "msg": "\"book a call\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
+    "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.app__pane.app__pane--open > div.ui.ui-panel > div.ui-pipe__head > span.ui-pipe__repo \"portal.acme.io\"",
+    "msg": "shortened with an ellipsis",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.app__pane.app__pane--open > div.ui.ui-panel > div.ui-pipe__commit > span.ui-avatar \"PO\"",
+    "msg": "4 lines of text in drawn mocks read under 4.5:1 (2 colour pairs), the worst \"PO\" in #aa7d6f on #413331 at 3.37:1",
+    "fix": "lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#areas / section#iris",
+    "msg": "237px between these sections, +34% against the median 177px of gaps at a change of ground",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-set",
+    "where": "div.wrap > div.hero-text.grid > div.hero__media.span-6 > img \"photo-f26575836-500.jpg\"",
+    "msg": "3 photographs in more than one look: saturation from 0.14 to 0.73; the odd one out is photo-f26575836-500.jpg",
+    "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 83,
+   "layout": 3
+  }
+ },
+ "open": [],
+ "waived": [
+  {
+   "check": "nav",
+   "where": "header.nav.nav--centre > div.wrap.nav__bar > a.nav__logo.brand \"Atlantic Systems · Cybersecurity & Engin\"",
+   "msg": "nav link wraps to a second line",
+   "fix": "make the nav one bar from the content's left edge to its right edge, with every link and action inside it",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "nav"
+   ],
+   "wheres": [
+    "header.nav.nav--centre > div.wrap.nav__bar > a.nav__logo.brand \"Atlantic Systems · Cybersecurity & Engin\""
+   ],
+   "reason": "Not a wrapping nav link: the brief requires the name always with its tagline, so the logo is a two-line lockup (Atlantic Systems over Cybersecurity & Engineering) by design; every nav link sits on one line."
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "div.wrap > div.closing__cta.close--word > div.section-head--split > a.btn.btn--primary \"Book a call\"",
+   "msg": "starts \"color\" (0.1 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "div.wrap > div.closing__cta.close--word > div.section-head--split > a.btn.btn--primary \"Book a call\""
+   ],
+   "reason": "Kit behaviour, not a reveal: on a phone the kit's own action bar (system.js actionbar(), body > nav.actionbar) slides away once the close's Book a call scrolls into view; the colour that changes is this element being uncovered by the bar, which the page does not animate."
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "div.span-2.footer__col:nth-of-type(5) > ul > li:nth-of-type(1) > a \"Contact\"",
+   "msg": "starts \"color\" (0.1 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "div.span-2.footer__col:nth-of-type(5) > ul > li:nth-of-type(1) > a \"Contact\""
+   ],
+   "reason": "Kit behaviour, not a reveal: on a phone the kit's own action bar (system.js actionbar(), body > nav.actionbar) slides away once the close's Book a call scrolls into view; the colour that changes is this element being uncovered by the bar, which the page does not animate."
+  },
+  {
+   "check": "dark-ground",
+   "where": "section#iris > div.wrap > div.ui.app",
+   "msg": "the ground behind the UI is only 1.0:1 lighter than its card (0.2% against 0.2% luminance; needs 3:1)",
+   "fix": "light the ground behind the UI (a daylight data-fx-palette): at least 3:1 against the card",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "dark-ground"
+   ],
+   "wheres": [
+    "section#iris > div.wrap > div.ui.app"
+   ],
+   "reason": "Brief conflict, decided by the client: atlantic-systems-website-brief.md and Catalin ask for a dark theme on every page, so the lit (sage) ground the deal offered behind the UI was dropped; the console reads on the dark page at 1440 and is flagged to Catalin."
+  }
+ ],
+ "warnCount": 17,
+ "at": "2026-12-10T20:39:48.028Z"
+}

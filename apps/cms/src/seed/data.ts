@@ -2,9 +2,26 @@
 // are filled in by the translations, and stay unpublished until then (ADR 0002).
 
 export const serviceAreas = [
-  { slug: 'cybersecurity', title: 'Cybersecurity', order: 1 },
-  { slug: 'software-engineering', title: 'Software Engineering', order: 2 },
-  { slug: 'government-defence', title: 'Government & Defence', order: 3 },
+  {
+    slug: 'cybersecurity',
+    title: 'Cybersecurity',
+    order: 1,
+    summary:
+      'We test your defences the way an attacker would, monitor your systems, and help you respond when an incident happens.',
+  },
+  {
+    slug: 'software-engineering',
+    title: 'Software Engineering',
+    order: 2,
+    summary:
+      'We build critical systems for clients, engineer cloud platforms, work with data and AI, and modernise old systems.',
+  },
+  {
+    slug: 'government-defence',
+    title: 'Government & Defence',
+    order: 3,
+    summary: 'Security and engineering for government and defence, with critical infrastructure and energy beside them.',
+  },
 ] as const
 
 export const services = [

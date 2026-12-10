@@ -6,24 +6,22 @@ interface Props {
   locale: Locale
   path: string
   availableLocales: Locale[]
+  class?: string
 }
-const { locale, path, availableLocales } = Astro.props
+const { locale, path, availableLocales, class: className } = Astro.props
 // Only languages in which this page exists (ADR 0002: no fallback).
 const shown = LOCALES.filter((l) => availableLocales.includes(l))
 ---
-<nav class="lang" aria-label={t(locale, 'language')}>
-  <ul>
-    {shown.map((l) => (
-      <li>
-        <a href={localePath(l, path)} hreflang={l} lang={l} aria-current={l === locale ? 'true' : undefined}>
-          {l.toUpperCase()}<span class="visually-hidden"> {LOCALE_NAMES[l]}</span>
-        </a>
-      </li>
-    ))}
-  </ul>
-</nav>
-<style>
-  .lang ul { display: flex; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
-  .lang a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-2); color: var(--c-ink-muted); text-decoration: none; font-size: var(--fs-small); }
-  .lang a[aria-current] { color: var(--c-ink); }
-</style>
+{shown.length > 1 && (
+  <nav class:list={['lang', className]} aria-label={t(locale, 'language')}>
+    <ul>
+      {shown.map((l) => (
+        <li>
+          <a href={localePath(l, path)} hreflang={l} lang={l} aria-current={l === locale ? 'true' : undefined}>
+            {l.toUpperCase()}<span class="visually-hidden"> {LOCALE_NAMES[l]}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}

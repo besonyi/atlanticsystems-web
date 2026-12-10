@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { LOCALES, isLocale, localePath, swapLocale } from '../src/i18n/locales'
 import { UI_KEYS, t } from '../src/i18n/ui'
+import { PAGE_KEYS, p } from '../src/i18n/pages'
 
 describe('locale paths', () => {
   it('swaps the locale of a deep path', () => {
@@ -45,5 +46,17 @@ describe('interface strings', () => {
 
   it('writes the Russian labels in Cyrillic', () => {
     expect(t('ru', 'bookACall')).toMatch(/[А-яЁё]/)
+  })
+})
+
+describe('designed page strings', () => {
+  it('fills every key in every locale', () => {
+    for (const locale of LOCALES) {
+      for (const key of PAGE_KEYS) expect(p(locale, key).trim(), `${locale}.${key}`).not.toBe('')
+    }
+  })
+
+  it('fills placeholders', () => {
+    expect(p('en', 'areaServicesH2', { area: 'Cybersecurity' })).toBe('Services in Cybersecurity.')
   })
 })

@@ -1,0 +1,22 @@
+[
+  {
+    "check": "nav",
+    "target": "a.nav__logo.brand",
+    "reason": "Not a wrapping nav link: the brief requires the name always with its tagline, so the logo is a two-line lockup (Atlantic Systems over Cybersecurity & Engineering) by design; every nav link sits on one line."
+  },
+  {
+    "check": "scroll-reveal",
+    "target": "div.closing__cta.close--word > div.section-head--split > a.btn.btn--primary",
+    "reason": "Kit behaviour, not a reveal: on a phone the kit's own action bar (system.js actionbar(), body > nav.actionbar) slides away once the close's Book a call scrolls into view; the colour that changes is this element being uncovered by the bar, which the page does not animate."
+  },
+  {
+    "check": "scroll-reveal",
+    "target": "div.span-2.footer__col:nth-of-type(5) > ul > li:nth-of-type(1) > a",
+    "reason": "Kit behaviour, not a reveal: on a phone the kit's own action bar (system.js actionbar(), body > nav.actionbar) slides away once the close's Book a call scrolls into view; the colour that changes is this element being uncovered by the bar, which the page does not animate."
+  },
+  {
+    "check": "dark-ground",
+    "target": "section#iris > div.wrap > div.ui.app",
+    "reason": "Brief conflict, decided by the client: atlantic-systems-website-brief.md and Catalin ask for a dark theme on every page, so the lit (sage) ground the deal offered behind the UI was dropped; the console reads on the dark page at 1440 and is flagged to Catalin."
+  }
+]

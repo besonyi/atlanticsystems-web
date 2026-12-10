@@ -1,47 +1,157 @@
 ---
 import Base from '../../layouts/Base.astro'
 import BookACall from '../../components/BookACall.astro'
+import IrisConsole from '../../components/IrisConsole.astro'
 import { localePath, type Locale } from '../../i18n/locales'
-import { t } from '../../i18n/ui'
-import { everyLocale, listFor } from '../../lib/paths'
+import { p } from '../../i18n/pages'
+import { everyLocale, listFor, type Doc } from '../../lib/paths'
+import { cmsFind, isFilledIn } from '../../lib/cms'
+import { PHOTOS, areaPhotos, type PhotoName } from '../../lib/photos'
 
 export const getStaticPaths = everyLocale
 const locale = Astro.params.locale as Locale
 const { availableLocales } = Astro.props
-// The brief: three equal service areas first, then the product, then Book a call.
+// The brief: three equal service areas first, then the product, then proof, offices and Book a call.
 const areas = await listFor('service-areas', locale)
+const services = await listFor<Doc & { serviceArea?: { id: string | number } | null }>('services', locale)
 const products = await listFor('products', locale)
+const iris = products.find((x) => x.slug === 'iris-defence') ?? products[0]
+type Office = { slug: string; city?: string | null; country?: string | null }
+// Listed side by side, in the brief's order; neither is the head office.
+const OFFICE_ORDER = ['chisinau', 'bucharest']
+const offices = (await cmsFind<Office>('offices', locale))
+  .filter((o) => isFilledIn({ title: o.city }))
+  .sort((a, b) => OFFICE_ORDER.indexOf(a.slug) - OFFICE_ORDER.indexOf(b.slug))
+
+/** A card's line: the area's summary, else its services' names (an editor may not have filled it in yet). */
+const areaLine = (a: Doc) =>
+  a.summary?.trim() ||
+  services
+    .filter((s) => s.serviceArea?.id === a.id)
+    .map((s) => s.title)
+    .join(', ')
+
+const hero = PHOTOS.serverRows
+const shown: PhotoName[] = ['serverRows', ...areas.map((a) => areaPhotos(a.slug).card)]
 ---
-<Base locale={locale} title={t(locale, 'tagline')} availableLocales={availableLocales} path="">
-  <!-- design: Catalin -->
-  <section class="wrap hero">
-    <h1>Atlantic Systems</h1>
-    <p class="muted">{t(locale, 'tagline')}</p>
-    <BookACall locale={locale} />
+<Base
+  locale={locale}
+  title={p(locale, 'homeTitle')}
+  description={p(locale, 'homeDescription')}
+  availableLocales={availableLocales}
+  path=""
+  moments={['word-highlight']}
+  photos={shown}
+>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="/assets/ui/base.css" />
+    <link rel="stylesheet" href="/assets/ui/window/fragment.css" />
+    <link rel="stylesheet" href="/assets/ui/pipeline-board/fragment.css" />
+  </Fragment>
+  <Fragment slot="plan">
+    <!-- type: software (kind tech, Catalin 2026-12-10)
+         deal: hero split · nav nav-centre · close close-word · footer footer-columns · rhythm surface-pairs ·
+         buttons pill · mark stack · grounds: hero bg-dots, the rest plain · palette: the brief's own (start.mjs brand) ·
+         type geist (first software pairing with Cyrillic) · effect: none (Catalin: at most one) ·
+         moment: word-highlight on the certifications statement (#trust) -->
+  </Fragment>
+
+  <section class="hero hero--split bg-dots" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>{p(locale, 'heroNotice')}</p>
+        <h1 id="hero-h">{p(locale, 'heroH1')}</h1>
+        <p class="hero__lead">{p(locale, 'heroLead')}</p>
+        <div class="btn-row">
+          <BookACall locale={locale} arrow />
+          <a class="btn btn--secondary" href={localePath(locale, 'services')}>{p(locale, 'seeServices')}</a>
+        </div>
+      </div>
+      <div class="hero__media span-6 start-7">
+        <img src={hero.src} srcset={hero.srcset} sizes="(max-width: 1023px) 100vw, 1100px" width={hero.width} height={hero.height}
+          alt={p(locale, hero.alt)} style={`--ly-pos: ${hero.pos}`} fetchpriority="high" decoding="async" data-source="stand-in" data-subject="server room" />
+      </div>
+    </div></div>
   </section>
+
   {areas.length > 0 && (
-    <section class="wrap">
-      <h2>{t(locale, 'services')}</h2>
-      <ul class="equal">
-        {areas.map((a) => <li><a href={localePath(locale, 'services', a.slug)}>{a.title}</a>{a.summary && <p class="muted">{a.summary}</p>}</li>)}
-      </ul>
+    <section class="section ground-surface" id="areas" aria-labelledby="areas-h">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="areas-h">{p(locale, 'areasH2')} <span class="muted">{p(locale, 'areasMuted')}</span></h2>
+        </div>
+        <div class="grid">
+          {areas.map((a) => {
+            const ph = PHOTOS[areaPhotos(a.slug).card]
+            return (
+              <a class="card card--row span-4" href={localePath(locale, 'services', a.slug)}>
+                <h3 class="t-card">{a.title}</h3>
+                {areaLine(a) && <p>{areaLine(a)}</p>}
+                <div class="panel">
+                  <img class="frame__img" src={ph.src} srcset={ph.srcset} sizes="720px" width={ph.width} height={ph.height}
+                    alt={p(locale, ph.alt)} style={`object-position: ${ph.pos}`} loading="lazy" decoding="async" data-source="stand-in" data-subject={a.slug} />
+                </div>
+              </a>
+            )
+          })}
+        </div>
+      </div>
     </section>
   )}
-  {products.length > 0 && (
-    <section class="wrap">
-      <h2>{t(locale, 'products')}</h2>
-      <ul>
-        {products.map((p) => <li><a href={localePath(locale, 'products', p.slug)}>{p.title}</a>{p.summary && <p class="muted">{p.summary}</p>}</li>)}
-      </ul>
+
+  {iris && (
+    <section class="section" id="iris" aria-labelledby="iris-h">
+      <div class="wrap">
+        <div class="grid grid--top">
+          <h2 id="iris-h" class="span-5">{p(locale, 'irisH2')}</h2>
+          <div class="span-6 start-7 stack-4">
+            <p>{p(locale, 'irisText')}</p>
+            <p><a class="link" href={localePath(locale, 'products', iris.slug)}>{p(locale, 'seeIris')}</a></p>
+          </div>
+        </div>
+        <IrisConsole locale={locale} />
+      </div>
     </section>
   )}
-  <section class="wrap close">
-    <BookACall locale={locale} />
+
+  <section class="section statement" id="trust" data-moment="word-highlight" aria-labelledby="trust-h">
+    <div class="wrap">
+      <h2 class="t-label" id="trust-h">{p(locale, 'trustLabel')}</h2>
+      <p class="mo-wh__text">{p(locale, 'trustBefore')}<strong>{p(locale, 'trustStrong')}</strong>{p(locale, 'trustAfter')}</p>
+      <p><a class="link" href={localePath(locale, 'trust-center')}>{p(locale, 'seeCertificates')}</a></p>
+      {offices.length > 0 && (
+        <div class="offices" id="offices">
+          <p class="t-label muted">{p(locale, 'officesH2')}</p>
+          <ul class="grid offices__list">
+            {offices.map((o) => (
+              <li class="span-6">
+                <p class="t-card offices__city">{o.city}</p>
+                {o.country && <p class="muted">{o.country}</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
   </section>
+
 </Base>
+
 <style>
-  section { padding-block: var(--space-6); }
-  .equal { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-4); list-style: none; padding: 0; }
-  ul { list-style: none; padding: 0; }
-  li a { font-size: var(--fs-h3); font-weight: 600; text-decoration: none; display: inline-flex; min-height: 44px; align-items: center; }
+  .offices { margin-top: var(--s-8); }
+  .offices__list { list-style: none; margin: var(--s-4) 0 0; padding: 0; row-gap: var(--s-4); }
+  .offices__list li { border-top: 1px solid var(--line); padding-top: var(--s-4); }
+  .offices__city { margin: 0 0 var(--s-1); }
+  /* tablet: the three equal areas as rows, photo beside the words, so all three fit one screen */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    #areas .grid > .card { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 40%; column-gap: var(--s-5); align-content: start; }
+    #areas .card > :is(h3, p) { grid-column: 1; }
+    #areas .card > .panel { grid-column: 2; grid-row: 1 / span 3; margin: calc(-1 * var(--c-pad)) calc(-1 * var(--c-pad)) calc(-1 * var(--c-pad)) 0; min-height: 200px; }
+    #areas .card > .panel img { height: 100%; }
+    :global(.app .ui-pipe__log) { display: none; }
+  }
+  /* three across from 1024 (the kit would set two, then one wide) */
+  @media (min-width: 1024px) and (max-width: 1279px) { #areas .grid > .card.span-4 { grid-column: auto / span 4; } }
+  /* phone: the stacked areas take two screens */
+  @media (max-width: 639px) { #areas { --hm: 2; } }
 </style>

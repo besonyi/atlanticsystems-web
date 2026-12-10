@@ -1,0 +1,134 @@
+---
+// A stand-in for the Iris Defence console, built from the design kit's window and pipeline-board
+// fragments, until the real console screenshots with demo data arrive (brief: customer domains
+// replaced, e.g. portal.acme.io; no usage figures). Every word is in the page's language.
+import type { Locale } from '../i18n/locales'
+import { p, type PageKey } from '../i18n/pages'
+
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const s = (k: PageKey) => p(locale, k)
+const check = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg>'
+const rows: [string, PageKey, 'open' | 'done', string, number][] = [
+  ['portal.acme.io', 'scPhishing', 'open', '2m', 1],
+  ['vpn.acme.io', 'scSpraying', 'open', '6m', 3],
+  ['acme.io', 'scExposed', 'open', '11m', 4],
+  ['intranet.acme.io', 'scEscalation', 'open', '18m', 2],
+  ['files.acme.io', 'scExfil', 'done', '24m', 5],
+  ['shop.acme.io', 'scInjection', 'done', '31m', 3],
+  ['storage.acme.io', 'scCloud', 'done', '40m', 1],
+  ['corp.acme.io', 'scLateral', 'done', '52m', 4],
+  ['backup.acme.io', 'scRansom', 'done', '1h', 2],
+]
+const steps: { key: PageKey; cmd: string; state: 'done' | 'run' | 'wait'; time: string; finish?: string }[] = [
+  { key: 'stRecon', cmd: 'recon acme.io', state: 'done', time: '48s' },
+  { key: 'stAccess', cmd: 'lure portal.acme.io', state: 'done', time: '1m 12s' },
+  { key: 'stEscalation', cmd: 'escalate ws-114', state: 'run', time: '52s', finish: '1m 30s' },
+  { key: 'stLateral', cmd: 'pivot 10.2.0.0/24', state: 'wait', time: '', finish: '1m 05s' },
+  { key: 'stReport', cmd: 'report acme.io', state: 'wait', time: '', finish: '9s' },
+]
+const ids = ['recon', 'access', 'escalation', 'lateral', 'report']
+const initials = (host: string) => host.replace(/\.acme\.io$|\.io$/, '').slice(0, 2).toUpperCase()
+---
+<div class="ui app fill" role="img" aria-label={s('irisAria')} data-ui-pause-host>
+  <div class="app__pane app__pane--list">
+    <div class="ui ui-panel ui-win" data-ui="window" data-open={s('uiQueued')} data-work={s('uiRunning')} data-done={s('uiDone')}>
+      <div class="ui-win__bar">
+        <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="ui-win__crumb">Iris Defence <i>/</i> <b>{s('uiSimulations')}</b></span>
+        <span class="ui-spacer"></span>
+        <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg><span class="ui-win__ph">{s('uiSearch')}</span><span class="ui-kbd">/</span></span>
+      </div>
+      <div class="ui-win__body">
+        <nav class="ui-win__side" aria-hidden="true">
+          <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 2.5 13 5v6l-5 2.5L3 11V5z" /><path d="M8 8v5.5M3 5l5 3 5-3" /></svg>{s('uiSimulations')}</span>
+          <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" /><path d="M8 5v3.5M8 10.8v.2" /></svg>{s('uiFindings')}</span>
+          <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="4" rx="1" /><rect x="2.5" y="9" width="11" height="4" rx="1" /></svg>{s('uiAssets')}</span>
+          <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z" /><path d="M9 2.5v3h3" /></svg>{s('uiReports')}</span>
+        </nav>
+        <div class="ui-win__main">
+          <div class="ui-win__cols" aria-hidden="true"><span>{s('uiTarget')}</span><span>{s('uiScenario')}</span><span>{s('uiStatus')}</span><span>{s('uiAge')}</span></div>
+          <ul class="ui-win__rows">
+            {rows.map(([host, sc, st, age, tone]) => (
+              <li class="ui-win__row" data-row>
+                <span class="ui-avatar" data-tone={tone}>{initials(host)}</span>
+                <span class="ui-win__who">{host}</span>
+                <span class="ui-win__sub">{s(sc)}</span>
+                <span class:list={['ui-win__st', { 'is-done': st === 'done' }]} data-st>{st === 'done' ? s('uiDone') : s('uiQueued')}</span>
+                <span class="ui-win__age">{age}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="app__pane app__pane--open" data-ui-loop>
+    <div class="ui ui-panel ui-pipe" data-ui="pipeline-board">
+      <div class="ui-pipe__head">
+        <svg class="ui-icon ui-pipe__branch" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" /><circle cx="8" cy="8" r="2" /></svg>
+        <span class="ui-pipe__repo">portal.acme.io</span><i class="ui-pipe__slash">/</i><code class="ui-pipe__ref">{s('scPhishing')}</code>
+        <span class="ui-spacer"></span>
+        <span class="ui-pipe__total"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8.5" r="5.5" /><path d="M8 5.5v3l2 1.25M6.5 1.75h3" /></svg><span data-pipe-total>2m 52s</span></span>
+        <span class="ui-chip ui-chip--ink ui-chip--live ui-pipe__chip" data-pipe-chip data-done={s('uiPassed')}>{s('uiRunning')}</span>
+      </div>
+      <div class="ui-pipe__commit">
+        <span class="ui-avatar" data-tone="1">PO</span>
+        <span class="ui-pipe__msg">{s('scPhishing')}</span>
+        <code class="ui-pipe__sha">acme-q4</code>
+        <button class="ui-btn ui-btn--ghost ui-btn--sm ui-pipe__btn" type="button" tabindex="-1" data-pipe-btn data-done={s('uiRerun')}>{s('uiStop')}</button>
+      </div>
+      <ol class="ui-pipe__steps">
+        {steps.map((st, i) => (
+          <li class:list={['ui-pipe__step', { 'is-done': st.state === 'done', 'is-run': st.state === 'run' }]} data-step={ids[i]} style={st.state === 'run' ? '--k:0.6' : undefined}>
+            <span class="ui-pipe__ico" set:html={check} />
+            <span class="ui-pipe__name"><span class="ui-pipe__nm">{s(st.key)}</span></span>
+            <code class="ui-pipe__cmd">{st.cmd}</code>
+            {st.state === 'done'
+              ? <span class="ui-pipe__time" data-time>{st.time}</span>
+              : <span class="ui-pipe__time" data-time={st.finish}>{st.state === 'run' ? st.time : s('uiQueued')}</span>}
+            <span class="ui-pipe__bar"><i></i></span>
+          </li>
+        ))}
+      </ol>
+      <div class="ui-pipe__log" aria-hidden="true">
+        <span class="ui-pipe__line" data-step="recon"><b>$</b>iris recon acme.io</span>
+        <span class="ui-pipe__line" data-step="recon">portal.acme.io 443/tcp</span>
+        <span class="ui-pipe__line" data-step="recon">vpn.acme.io 443/tcp</span>
+        <span class="ui-pipe__line" data-step="access"><b>$</b>iris lure portal.acme.io</span>
+        <span class="ui-pipe__line" data-step="access">session ws-114 &#10003;</span>
+        <span class="ui-pipe__line is-on" data-step="escalation"><b>$</b>iris escalate ws-114</span>
+        <span class="ui-pipe__line is-on" data-step="escalation">ws-114: local admin &#10003;</span>
+        <span class="ui-pipe__line is-on" data-step="escalation">ws-114: token cache &#8230;</span>
+        <span class="ui-pipe__line" data-step="lateral"><b>$</b>iris pivot 10.2.0.0/24</span>
+        <span class="ui-pipe__line" data-step="lateral">10.2.0.17 445/tcp</span>
+        <span class="ui-pipe__line" data-step="report"><b>$</b>iris report acme.io</span>
+        <span class="ui-pipe__line" data-step="report">report-acme-q4.pdf</span>
+      </div>
+    </div>
+  </div>
+</div>
+<style is:global>
+  /* app-frame recipe (sections-library.md), page CSS as given */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+</style>

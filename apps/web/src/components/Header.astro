@@ -11,41 +11,36 @@ interface Props {
 }
 const { locale, path, availableLocales } = Astro.props
 
-// The brief's order: services first, then the product, then proof, people and trust.
+// Dealt bar: nav-centre (kit), six words. Services come first and the product second (brief); Trust Center
+// gives tender evaluators their path and Careers the candidates theirs. Work, Insights and Contact are
+// in the footer's columns.
 const NAV: [UiKey, string][] = [
   ['services', 'services'],
-  ['industries', 'industries'],
   ['products', 'products'],
-  ['work', 'work'],
-  ['insights', 'insights'],
+  ['industries', 'industries'],
+  ['trustCenter', 'trust-center'],
   ['company', 'company'],
   ['careers', 'careers'],
-  ['trustCenter', 'trust-center'],
 ]
 ---
-<header class="site-header">
-  <div class="wrap bar">
-    <a class="brand" href={localePath(locale)}>
-      <span class="name">Atlantic Systems</span>
-      <span class="tagline">· {t(locale, 'tagline')}</span>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#main">{t(locale, 'skipToContent')}</a>
+    <a class="nav__logo brand" href={localePath(locale)}>
+      <span class="mark" data-mark="stack" aria-hidden="true"></span>
+      <span class="brand__text"><span class="brand__name">Atlantic Systems</span><span class="brand__tagline"><span class="visually-hidden"> · </span>{t(locale, 'tagline')}</span></span>
     </a>
-    <nav aria-label={t(locale, 'menu')}>
-      <ul class="nav">
-        {NAV.map(([key, seg]) => (
-          <li><a href={localePath(locale, seg)} aria-current={path.startsWith(seg) ? 'page' : undefined}>{t(locale, key)}</a></li>
-        ))}
-      </ul>
+    <nav class="nav__links" aria-label={t(locale, 'menu')}>
+      {NAV.map(([key, seg]) => (
+        <div class="nav__item"><a class="nav__link" href={localePath(locale, seg)} aria-current={path.startsWith(seg) ? 'page' : undefined}>{t(locale, key)}</a></div>
+      ))}
     </nav>
-    <LanguageSwitcher locale={locale} path={path} availableLocales={availableLocales} />
-    <BookACall locale={locale} />
+    <div class="nav__actions">
+      <LanguageSwitcher locale={locale} path={path} availableLocales={availableLocales} />
+      <BookACall locale={locale} />
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label={t(locale, 'menu')}>
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+    </button>
   </div>
 </header>
-<style>
-  .site-header { border-bottom: 1px solid var(--c-line); }
-  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-height: 72px; }
-  .brand { color: var(--c-ink); text-decoration: none; font-weight: 600; display: inline-flex; gap: 0.35em; align-items: baseline; min-height: 44px; align-items: center; }
-  .tagline { color: var(--c-ink-muted); font-weight: 400; }
-  .nav { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); list-style: none; margin: 0 auto 0 0; padding: 0; }
-  .nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--c-ink-muted); text-decoration: none; }
-  .nav a:hover, .nav a[aria-current] { color: var(--c-ink); }
-</style>

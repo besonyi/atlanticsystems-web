@@ -26,7 +26,7 @@ async function upsert(
 export async function seed(payload: Payload): Promise<void> {
   const areaIds = new Map<string, string | number>()
   for (const area of data.serviceAreas) {
-    areaIds.set(area.slug, await upsert(payload, 'service-areas', area.slug, { title: area.title, order: area.order }, 'published'))
+    areaIds.set(area.slug, await upsert(payload, 'service-areas', area.slug, { title: area.title, order: area.order, summary: area.summary }, 'published'))
   }
 
   let order = 0

@@ -7,10 +7,14 @@ interface Props {
   locale: Locale
   kind?: 'intro' | 'demo'
   class?: string
+  /** The drawn arrow of the kit's primary button (the hero and the close). */
+  arrow?: boolean
 }
-const { locale, kind = 'intro', class: className } = Astro.props
+const { locale, kind = 'intro', class: className, arrow = false } = Astro.props
 const href = await calLink(kind, locale)
 ---
-<a class:list={['button', className]} href={href} data-cal-kind={kind}>
-  {kind === 'demo' ? t(locale, 'requestADemo') : t(locale, 'bookACall')}
+<a class:list={['btn btn--primary', className]} href={href} data-cal-kind={kind}>
+  {kind === 'demo' ? t(locale, 'requestADemo') : t(locale, 'bookACall')}{arrow && (
+    <svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8" /><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" /></svg>
+  )}
 </a>

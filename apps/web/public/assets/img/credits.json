@@ -1,0 +1,66 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f26575836.jpg",
+   "files": [
+    "photo-f26575836-500.jpg",
+    "photo-f26575836-960.jpg",
+    "photo-f26575836-1280.jpg",
+    "photo-f26575836.jpg"
+   ],
+   "id": "f26575836",
+   "alt": "BalticServers data center",
+   "by": "BalticServers.com",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f203461974.jpg",
+   "files": [
+    "photo-f203461974-500.jpg",
+    "photo-f203461974-960.jpg",
+    "photo-f203461974.jpg"
+   ],
+   "id": "f203461974",
+   "alt": "CGRB server room",
+   "by": "Shawn O'Neil",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:CGRB_server_room.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f61807001.jpg",
+   "files": [
+    "photo-f61807001-500.jpg",
+    "photo-f61807001-960.jpg",
+    "photo-f61807001.jpg"
+   ],
+   "id": "f61807001",
+   "alt": "Colorful lines of code (Unsplash)",
+   "by": "Ilya Pavlov ilyapavlov",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Colorful_lines_of_code_(Unsplash).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f134195982-1280.jpg",
+   "files": [
+    "photo-f134195982-500.jpg",
+    "photo-f134195982-960.jpg",
+    "photo-f134195982-1280.jpg"
+   ],
+   "id": "f134195982",
+   "alt": "NOIRLab HQ Server Racks (6V6A0375-CC)",
+   "by": "NOIRLab/NSF/AURA/T. Slovinský",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:NOIRLab_HQ_Server_Racks_(6V6A0375-CC).jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}

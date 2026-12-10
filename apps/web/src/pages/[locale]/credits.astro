@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro'
+import type { Locale } from '../../i18n/locales'
+import { p } from '../../i18n/pages'
+import { everyLocale } from '../../lib/paths'
+import { PHOTOS } from '../../lib/photos'
+
+// The photographs' authors and licences: the footer's one credits line links here.
+export const getStaticPaths = everyLocale
+const locale = Astro.params.locale as Locale
+const { availableLocales } = Astro.props
+const photos = Object.values(PHOTOS)
+---
+<Base locale={locale} title={p(locale, 'creditsHeading')} availableLocales={availableLocales} path="credits/">
+  <section class="section doc" aria-labelledby="credits-h">
+    <div class="wrap measure">
+      <h1 id="credits-h">{p(locale, 'creditsHeading')}</h1>
+      <p class="t-lead">{p(locale, 'credits')}</p>
+      <ul class="credit-list">
+        {photos.map((c) => (
+          <li>
+            <a href={c.page}>{p(locale, c.alt)}</a>
+            <span class="muted">{c.by} · <a href={c.licenceUrl}>{c.licence}</a></span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .credit-list { list-style: none; margin: var(--s-6) 0 0; padding: 0; display: grid; gap: var(--s-4); }
+  .credit-list li { display: grid; gap: var(--s-1); padding-bottom: var(--s-4); border-bottom: 1px solid var(--line); }
+</style>

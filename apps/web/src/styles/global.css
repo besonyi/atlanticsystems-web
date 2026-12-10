@@ -1,43 +1,50 @@
-@import '@fontsource-variable/inter';
 @import './tokens.css';
 
-*, *::before, *::after { box-sizing: border-box; }
-html { color-scheme: dark; background: var(--c-bg); -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: var(--fs-body);
-  line-height: 1.6;
-  color: var(--c-ink);
-  background: var(--c-bg);
-}
-h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; margin: 0 0 var(--space-4); }
-h1 { font-size: var(--fs-h1); }
-h2 { font-size: var(--fs-h2); }
-h3 { font-size: var(--fs-h3); }
-p { margin: 0 0 var(--space-3); max-width: 68ch; }
-a { color: var(--c-accent); }
-img { max-width: 100%; height: auto; display: block; }
-
-.wrap { width: min(100% - 2 * var(--gutter), var(--wrap)); margin-inline: auto; }
-.muted { color: var(--c-ink-muted); }
-
-.skip-link { position: absolute; left: var(--space-3); top: -100px; z-index: 100; padding: var(--space-2) var(--space-3); background: var(--c-button); color: #fff; }
-.skip-link:focus { top: var(--space-3); }
-:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
-
-.button {
-  display: inline-flex; align-items: center; gap: var(--space-2);
-  min-height: 44px; padding: 0 var(--space-4);
-  border-radius: var(--radius);
-  background: var(--c-button); color: #fff; font-weight: 600; text-decoration: none;
-}
+/* The site's own CSS, on top of the design kit in public/assets (never edited). Only what the kit
+   lacks: the name with its tagline, the language links, the footer's offices, and the pages not
+   designed yet. */
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* All motion is opt-in: nothing moves for people who ask for reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
-  .button { transition: background-color 160ms var(--ease), transform 160ms var(--ease); }
-  .button:hover { background: var(--c-button-hover); }
-  .button:active { transform: translateY(1px); }
-}
+/* The name always with its tagline (brief). */
+.brand { gap: var(--s-2); }
+.brand__text { display: grid; gap: 3px; }
+.brand__name { font: 500 20px/1 var(--font-display); letter-spacing: -0.02em; white-space: nowrap; }
+.brand__tagline { font: 400 13px/1.1 var(--font-text); letter-spacing: 0; color: var(--muted); white-space: nowrap; }
+@media (max-width: 639px) { .brand__name { font-size: 17px; } }
+
+/* Language links: in the bar from 1280, in the menu sheet and the footer everywhere. */
+.lang ul { display: flex; gap: 0; list-style: none; margin: 0; padding: 0; }
+.lang a { display: inline-grid; place-items: center; min-width: 36px; min-height: 44px; padding: 0 var(--s-1); color: var(--muted); font: 500 13px/1 var(--font-text); text-decoration: none; }
+.lang a:hover, .lang a[aria-current] { color: var(--ink); }
+@media (min-width: 1024px) and (max-width: 1279px) { .nav__actions .lang { display: none; } }
+.nav.is-open .nav__actions .lang { order: 2; justify-self: center; }
+
+/* Footer: the offices side by side, the legal links. */
+.footer__offices { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); list-style: none; margin: 0; padding: 0; color: var(--muted); }
+.footer__legal-links { display: inline-flex; gap: var(--s-4); margin-left: var(--s-4); }
+.credits ul { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; gap: var(--s-1); }
+
+/* Pages not designed yet (DocPage, ListPage): readable under the fixed bar. */
+.doc, .list { padding-top: calc(var(--nav) + var(--s-7)); padding-bottom: var(--s-8); }
+
+/* The split hero's h1 a step under the kit's 72px, so the longest heading the hero allows (45 characters)
+   stays on three lines beside the photograph. */
+@media (min-width: 1024px) { .hero--split h1 { font-size: calc(var(--ly-h1) * 0.9); } }
+
+/* close-word: the name ("Atlantic Systems", 16 letters) set from line to line, sized by hand. */
+.close__word { font-size: clamp(38px, 10.2vw, 148px); line-height: 1.04; white-space: nowrap; }
+@media (max-width: 639px) { .close__word { font-size: clamp(34px, 10vw, 60px); } }
+
+/* The focus ring in the accent: the brief's button blue (--action) is too dark on #04070c to show focus. */
+:focus-visible { outline-color: var(--p-accent); }
+
+/* Footer languages start on the column line, like every other footer link. */
+.lang--footer a { min-width: 24px; padding-inline: 0; margin-right: var(--s-4); place-items: center start; }
+
+/* Iris mock: a step's name may take two lines rather than be cut. */
+.app .ui-pipe__nm { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* The closing screen: a little less air between its rows on tablets, two screens on a phone. */
+@media (min-width: 640px) and (max-width: 1023px) { .closing__links { gap: var(--s-6); } }
+@media (max-width: 639px) { footer.closing { --hm: 2; } }

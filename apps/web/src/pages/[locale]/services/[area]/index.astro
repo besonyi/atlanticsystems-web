@@ -1,19 +1,124 @@
 ---
-import DocPage from '../../../../components/DocPage.astro'
+import Base from '../../../../layouts/Base.astro'
+import BookACall from '../../../../components/BookACall.astro'
 import { localePath, type Locale } from '../../../../i18n/locales'
+import { p } from '../../../../i18n/pages'
 import { listFor, staticPathsFor, type Doc } from '../../../../lib/paths'
+import { PHOTOS, areaPhotos } from '../../../../lib/photos'
 
+// One template for the three service areas (judged on /en/services/cybersecurity/). Its words come from
+// Payload (title, summary, body, the area's services); the fixed lines from src/i18n/pages.ts.
 export const getStaticPaths = () => staticPathsFor('service-areas', 'area')
 const locale = Astro.params.locale as Locale
 const { doc, availableLocales } = Astro.props as { doc: Doc; availableLocales: Locale[] }
 const services = (await listFor<Doc & { serviceArea?: { id: string | number } | null }>('services', locale)).filter(
   (s) => s.serviceArea?.id === doc.id,
 )
+const area = doc.title ?? ''
+const lead = doc.summary?.trim() || services.map((s) => s.title).join(', ')
+const pics = areaPhotos(doc.slug)
+const hero = PHOTOS[pics.hero]
+const side = PHOTOS[pics.side]
 ---
-<DocPage locale={locale} doc={doc} availableLocales={availableLocales} path={`services/${doc.slug}/`}>
+<Base
+  locale={locale}
+  title={doc.seo?.metaTitle || area}
+  description={doc.seo?.metaDescription ?? doc.summary ?? undefined}
+  availableLocales={availableLocales}
+  path={`services/${doc.slug}/`}
+  moments={['letters-assemble']}
+  photos={[pics.hero, pics.side]}
+>
+  <Fragment slot="plan">
+    <!-- type: software (kind tech, Catalin 2026-12-10)
+         deal: hero product (a photograph edge to edge to the fold) · nav nav-centre · close close-word ·
+         footer footer-columns · rhythm surface-pairs (the services on the surface band) · buttons pill · mark stack ·
+         effect: none · moment: letters-assemble on the two offices' names (#offices) -->
+  </Fragment>
+
+  <section class="hero hero--product" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text hero__in">
+      <div class="hero__head">
+        <div>
+          <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>{p(locale, 'heroNotice')}</p>
+          <h1 id="hero-h">{area}</h1>
+          {lead && <p class="hero__lead">{lead}</p>}
+        </div>
+        <div class="btn-row">
+          <BookACall locale={locale} arrow />
+          {services.length > 0 && <a class="btn btn--secondary" href="#services">{p(locale, 'seeServices')}</a>}
+        </div>
+      </div>
+      <div class="hero__stage">
+        <img src={hero.src} srcset={hero.srcset} sizes="(max-width: 639px) 840px, 100vw" width={hero.width} height={hero.height} alt={p(locale, hero.alt)}
+          style={`--ly-pos: ${hero.pos}`} fetchpriority="high" decoding="async" data-source="stand-in" data-subject={doc.slug} />
+      </div>
+    </div></div>
+  </section>
+
   {services.length > 0 && (
-    <ul class="services">
-      {services.map((s) => <li><a href={localePath(locale, 'services', doc.slug, s.slug)}>{s.title}</a></li>)}
-    </ul>
+    <section class="section ground-surface" id="services" aria-labelledby="services-h">
+      <div class="wrap">
+        <div class="grid grid--top fill">
+          <div class="span-5">
+            <div class="section-head">
+              <h2 id="services-h">{p(locale, 'areaServicesH2', { area })} <span class="muted">{p(locale, 'areaServicesMuted')}</span></h2>
+            </div>
+            <ul class="rows area-services">
+              {services.map((s) => (
+                <li>
+                  <a class="area-services__link" href={localePath(locale, 'services', doc.slug, s.slug)}>
+                    <span class="rows__name">{s.title}</span>
+                    <svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8" /><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" /></svg>
+                  </a>
+                  {s.summary && <p>{s.summary}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="frame frame--photo span-6 start-7 area-photo">
+            <img class="frame__img" src={side.src} srcset={side.srcset} sizes="(max-width: 1023px) 100vw, 628px" width={side.width} height={side.height}
+              alt={p(locale, side.alt)} style={`object-position: ${side.pos}`} loading="lazy" decoding="async" data-source="stand-in" data-subject={doc.slug} />
+          </div>
+        </div>
+      </div>
+    </section>
   )}
-</DocPage>
+
+  {doc.bodyHtml && (
+    <section class="section" id="about" aria-label={area}>
+      <div class="wrap"><div class="measure prose" set:html={doc.bodyHtml} /></div>
+    </section>
+  )}
+
+  <section class="section statement" id="offices" data-moment="letters-assemble" aria-labelledby="offices-h">
+    <div class="wrap">
+      <h2 class="mo-la__type" id="offices-h">{p(locale, 'citiesH2')}</h2>
+      <p class="mo-la__sub t-lead">{p(locale, 'citiesSub')}</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .area-services { list-style: none; margin: 0; padding: 0; }
+  .area-services li { padding-block: var(--s-3); }
+  .area-services__link { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 44px; color: var(--ink); text-decoration: none; font-size: var(--t-card); }
+  .area-services__link .m-arrow { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  /* desktop: the photograph as tall as the list beside it */
+  .area-photo { aspect-ratio: auto; align-self: stretch; min-height: 420px; }
+  .area-photo img { width: 100%; height: 100%; object-fit: cover; }
+  /* tablet and phone: the list, then the photograph under it, over two screens */
+  @media (max-width: 1023px) {
+    #services { --h: 2; --hm: 2; }
+    .area-photo { grid-column: 1 / -1; width: 100%; aspect-ratio: 4 / 5; min-height: 0; }
+  }
+  /* letters-assemble gathers the cities' letters from below: keep them inside their own section */
+  #offices { overflow: clip; }
+  /* On a phone the hero keeps one button; the services start right under the photograph. */
+  @media (max-width: 639px) {
+    .hero--product .btn--secondary { display: none; }
+    /* an area's title comes from Payload: up to 40 characters still sit on two lines */
+    .hero--product h1 { font-size: clamp(30px, 8vw, 40px); }
+    .hero--product .hero__stage { aspect-ratio: 1 / 1; }
+  }
+</style>
