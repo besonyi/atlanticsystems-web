@@ -1,4 +1,4 @@
-# Local development only. Postgres listens on 127.0.0.1:5434, never on a public interface.
+# Local development only: `pnpm db:up`. Postgres listens on 127.0.0.1:5434, never on a public interface.
 name: atlanticsystems
 services:
   db:

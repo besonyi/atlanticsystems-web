@@ -74,3 +74,14 @@ export async function seed(payload: Payload): Promise<void> {
     await upsert(payload, 'legal-pages', l.slug, { title: l.title }, 'draft')
   }
 }
+
+/**
+ * Seeds only a database with no service areas at all (a first deploy). Once anything
+ * exists, editors own the content: a deleted document is never brought back.
+ */
+export async function seedIfEmpty(payload: Payload): Promise<boolean> {
+  const { totalDocs } = await payload.count({ collection: 'service-areas', overrideAccess: true })
+  if (totalDocs > 0) return false
+  await seed(payload)
+  return true
+}

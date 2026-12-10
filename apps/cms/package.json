@@ -12,7 +12,8 @@
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts",
     "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
-    "test": "cross-env NODE_OPTIONS=--no-deprecation vitest run"
+    "test": "cross-env NODE_OPTIONS=--no-deprecation vitest run",
+    "seed:if-empty": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/if-empty.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.95.0",

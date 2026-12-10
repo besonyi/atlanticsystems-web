@@ -12,8 +12,8 @@ export CMS_URL="http://127.0.0.1:$PORT"
 export REBUILD_WEBHOOK_URL=""
 LOG="$(mktemp -t atlantic-e2e-cms.XXXXXX.log)"
 
-docker compose up -d --wait db >/dev/null
-docker compose exec -T db psql -U postgres -q -c "DROP DATABASE IF EXISTS atlanticsystems_test WITH (FORCE)" -c "CREATE DATABASE atlanticsystems_test"
+docker compose -f compose.dev.yaml up -d --wait db >/dev/null
+docker compose -f compose.dev.yaml exec -T db psql -U postgres -q -c "DROP DATABASE IF EXISTS atlanticsystems_test WITH (FORCE)" -c "CREATE DATABASE atlanticsystems_test"
 
 # Production mode on a fresh database: the committed migrations build the schema
 # (no dev push), which also proves the migrations work.
