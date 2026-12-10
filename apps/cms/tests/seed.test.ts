@@ -63,6 +63,15 @@ describe('seed', () => {
     }
   })
 
+  it('never overwrites what an editor has changed', async () => {
+    const { docs } = await payload.find({ collection: 'service-areas', where: { slug: { equals: 'cybersecurity' } } })
+    await payload.update({ collection: 'service-areas', id: docs[0].id, locale: 'en', data: { title: 'Cyber security, edited' } as never })
+    await seed(payload)
+    const after = await payload.findByID({ collection: 'service-areas', id: docs[0].id, locale: 'en' })
+    expect((after as { title: string }).title).toBe('Cyber security, edited')
+    await payload.update({ collection: 'service-areas', id: docs[0].id, locale: 'en', data: { title: 'Cybersecurity' } as never })
+  })
+
   it('never mentions aviation or travel', async () => {
     for (const collection of ['service-areas', 'services', 'industries', 'products', 'open-roles'] as const) {
       const { docs } = await payload.find({ collection, limit: 0, draft: true })

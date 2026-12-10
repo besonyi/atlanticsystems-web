@@ -3,7 +3,10 @@ import * as data from './data'
 
 type Status = 'published' | 'draft'
 
-/** Creates or updates one document by slug, in English. */
+/**
+ * Creates one document by slug, in English, if it does not exist yet. An existing document is
+ * left alone, so running the seed again never overwrites what an editor has changed.
+ */
 async function upsert(
   payload: Payload,
   collection: CollectionSlug,
@@ -14,15 +17,16 @@ async function upsert(
   const doc = { ...fields, slug, _status: status }
   const draft = status === 'draft'
   const { docs } = await payload.find({ collection, where: { slug: { equals: slug } }, limit: 1, draft: true, depth: 0 })
-  if (docs[0]) {
-    const updated = await payload.update({ collection, id: docs[0].id, locale: 'en', draft, data: doc as never })
-    return updated.id
-  }
+  if (docs[0]) return docs[0].id
   const created = await payload.create({ collection, locale: 'en', draft, data: doc as never })
+  createdIds.add(`${collection}:${created.id}`)
   return created.id
 }
 
-/** Seeds the facts the brief gives. Safe to run again. */
+/** Documents created in this run, so translations are only added to new documents. */
+const createdIds = new Set<string>()
+
+/** Seeds the facts the brief gives. Safe to run again: it only adds what is missing. */
 export async function seed(payload: Payload): Promise<void> {
   const areaIds = new Map<string, string | number>()
   for (const area of data.serviceAreas) {
@@ -54,6 +58,7 @@ export async function seed(payload: Payload): Promise<void> {
 
   for (const o of data.offices) {
     const id = await upsert(payload, 'offices', o.slug, { ...o.names.en, order: 0 }, 'published')
+    if (!createdIds.has(`offices:${id}`)) continue
     for (const locale of ['ro', 'ru', 'fr'] as const) {
       await payload.update({ collection: 'offices', id, locale, data: { ...o.names[locale], _status: 'published' } as never })
     }
