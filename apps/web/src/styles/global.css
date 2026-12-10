@@ -1,3 +1,6 @@
+/* Self-hosted fonts (Latin and Cyrillic): no request to a third party. */
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
 @import './tokens.css';
 
 /* The site's own CSS, on top of the design kit in public/assets (never edited). Only what the kit

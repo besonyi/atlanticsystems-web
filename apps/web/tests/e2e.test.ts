@@ -106,8 +106,18 @@ describe('brand, contact and trust', () => {
   })
 
   it('never mentions aviation or travel', () => {
-    for (const f of files(DIST).filter((f) => /\.(html|txt|xml|js|css)$/.test(f))) {
+    // Everything visitors can read and the site's own code. The design kit under /assets/ is
+    // third-party code shipped byte for byte; its comments ("hairline", "travels") are not content.
+    const KIT = path.join(DIST, 'assets') + path.sep
+    for (const f of files(DIST).filter((f) => /\.(html|txt|xml|js|css)$/.test(f) && !f.startsWith(KIT))) {
       expect(readFileSync(f, 'utf8'), f).not.toMatch(/aviation|airline|airport|travel/i)
+    }
+  })
+
+  it('loads nothing from Google Fonts', () => {
+    // Fonts are self-hosted: no visitor IP goes to a third party (GDPR; the brief wants no cookie banner).
+    for (const f of files(DIST).filter((f) => /\.(html|css)$/.test(f))) {
+      expect(readFileSync(f, 'utf8'), f).not.toMatch(/fonts\.(googleapis|gstatic)\.com/)
     }
   })
 })
