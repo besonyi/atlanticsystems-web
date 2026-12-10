@@ -9,7 +9,7 @@ interface Props {
   class?: string
 }
 const { locale, kind = 'intro', class: className } = Astro.props
-const href = await calLink(kind)
+const href = await calLink(kind, locale)
 ---
 <a class:list={['button', className]} href={href} data-cal-kind={kind}>
   {kind === 'demo' ? t(locale, 'requestADemo') : t(locale, 'bookACall')}

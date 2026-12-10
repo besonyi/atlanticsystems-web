@@ -1,11 +1,18 @@
 ---
 import DocPage from '../../../../components/DocPage.astro'
 import type { Locale } from '../../../../i18n/locales'
+import { isFilledIn } from '../../../../lib/cms'
 import { staticPathsFor, type Doc } from '../../../../lib/paths'
 
-type Service = Doc & { serviceArea: { slug: string } }
+type Service = Doc & { serviceArea: { slug: string; title?: string | null } }
 export const getStaticPaths = () =>
-  staticPathsFor<Service>('services', 'service', { params: (s) => ({ area: s.serviceArea.slug }) })
+  staticPathsFor<Service>('services', 'service', {
+    required: true,
+    // An unpublished area comes back as a bare id; an area without this language has no title.
+    // Either way the service has no parent page here, so it is not built.
+    include: (s) => typeof s.serviceArea === 'object' && s.serviceArea !== null && isFilledIn(s.serviceArea),
+    params: (s) => ({ area: s.serviceArea.slug }),
+  })
 const locale = Astro.params.locale as Locale
 const { doc, availableLocales } = Astro.props as { doc: Service; availableLocales: Locale[] }
 ---

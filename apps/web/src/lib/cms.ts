@@ -42,8 +42,11 @@ export async function cmsFind<T = Record<string, unknown>>(
     throw new CmsError(`Cannot reach the editor at ${url}: ${error instanceof Error ? error.message : error}`)
   }
   if (!res.ok) throw new CmsError(`The editor answered ${res.status} for ${url}`)
-  const body = (await res.json()) as { docs?: T[] }
-  return body.docs ?? []
+  const body = (await res.json().catch(() => {
+    throw new CmsError(`The editor did not answer with JSON for ${url}`)
+  })) as { docs?: unknown }
+  if (!Array.isArray(body.docs)) throw new CmsError(`The editor's answer has no document list for ${url}`)
+  return body.docs as T[]
 }
 
 /** Payload global, e.g. site settings, in one language. */
@@ -58,7 +61,9 @@ export async function cmsGlobal<T = Record<string, unknown>>(slug: string, local
     throw new CmsError(`Cannot reach the editor at ${url}: ${error instanceof Error ? error.message : error}`)
   }
   if (!res.ok) throw new CmsError(`The editor answered ${res.status} for ${url}`)
-  return (await res.json()) as T
+  return (await res.json().catch(() => {
+    throw new CmsError(`The editor did not answer with JSON for ${url}`)
+  })) as T
 }
 
 /** A language version exists only when its title (or name) is filled in. */

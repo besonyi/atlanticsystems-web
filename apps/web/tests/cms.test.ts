@@ -46,6 +46,16 @@ describe('cmsFind', () => {
     await expect(cmsFind('services', 'en')).rejects.toThrow(/500/)
   })
 
+  it('fails when the answer has no document list', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json({ message: 'ok' })))
+    await expect(cmsFind('services', 'en')).rejects.toThrow(/http:\/\/cms\.test\/api\/services/)
+  })
+
+  it('fails with the address when the answer is not JSON', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>maintenance</html>', { status: 200 })))
+    await expect(cmsFind('services', 'en')).rejects.toThrow(CmsError)
+  })
+
   it('fails when CMS_URL is not set', async () => {
     delete process.env.CMS_URL
     await expect(cmsFind('services', 'en')).rejects.toThrow(/CMS_URL/)
