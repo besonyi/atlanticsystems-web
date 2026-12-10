@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+.next/
+.astro/
+apps/cms/media/
+apps/cms/private/
+.superpowers/
+.taste-skill/chrome-*
+shots/
+*.log
+.DS_Store

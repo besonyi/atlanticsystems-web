@@ -1,0 +1,14 @@
+{
+  "name": "atlanticsystems-web",
+  "private": true,
+  "packageManager": "pnpm@12.28.0",
+  "engines": { "node": ">=26" },
+  "scripts": {
+    "dev": "pnpm --parallel --filter cms --filter web dev",
+    "build": "pnpm --filter cms build && pnpm --filter web build",
+    "test": "pnpm -r --if-present test",
+    "e2e": "bash scripts/e2e.sh",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down"
+  }
+}
