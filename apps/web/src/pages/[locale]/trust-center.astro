@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro'
+import type { Locale } from '../../i18n/locales'
+import { t } from '../../i18n/ui'
+import { cmsFind } from '../../lib/cms'
+import { everyLocale } from '../../lib/paths'
+
+export const getStaticPaths = everyLocale
+const locale = Astro.params.locale as Locale
+const { availableLocales } = Astro.props
+type Cert = { id: string; standard: string; issuer?: string | null; certificateNumber?: string | null; validUntil?: string | null }
+const certs = await cmsFind<Cert>('certifications', locale)
+---
+<Base locale={locale} title={t(locale, 'trustCenter')} availableLocales={availableLocales} path="trust-center/">
+  <!-- design: Catalin. Security practices and responsible disclosure go here. -->
+  <section class="wrap" style="padding-block: var(--space-6)">
+    <h1>{t(locale, 'trustCenter')}</h1>
+    {certs.length > 0 && (
+      <dl>
+        {certs.map((c) => (
+          <>
+            <dt>{c.standard}</dt>
+            <dd>{[c.issuer, c.certificateNumber, c.validUntil?.slice(0, 10)].filter(Boolean).join(' · ')}</dd>
+          </>
+        ))}
+      </dl>
+    )}
+  </section>
+</Base>

@@ -1,0 +1,27 @@
+---
+import { LOCALES, LOCALE_NAMES, localePath, type Locale } from '../i18n/locales'
+import { t } from '../i18n/ui'
+
+interface Props {
+  locale: Locale
+  path: string
+  availableLocales: Locale[]
+  class?: string
+}
+const { locale, path, availableLocales, class: className } = Astro.props
+// Only languages in which this page exists (ADR 0002: no fallback).
+const shown = LOCALES.filter((l) => availableLocales.includes(l))
+---
+{shown.length > 1 && (
+  <nav class:list={['lang', className]} aria-label={t(locale, 'language')}>
+    <ul>
+      {shown.map((l) => (
+        <li>
+          <a href={localePath(l, path)} hreflang={l} lang={l} aria-current={l === locale ? 'true' : undefined}>
+            {l.toUpperCase()}<span class="visually-hidden"> {LOCALE_NAMES[l]}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}

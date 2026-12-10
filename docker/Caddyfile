@@ -1,0 +1,38 @@
+# The deployment's one web entry point: the static site, with the editor's paths passed to Payload.
+# On a single host (the TriCore lab address) the admin shares the site's hostname; on the VPS the
+# admin moves to cms.atlanticsystems.eu and only /api/forms/* is passed through (ADR 0003).
+{
+	admin off
+	auto_https off
+}
+
+:80 {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options SAMEORIGIN
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+		-Server
+	}
+
+	@editor path /admin /admin/* /api/* /_next/*
+	handle @editor {
+		reverse_proxy cms:3001
+	}
+
+	@notbuilt not file {
+		root /site/current
+		try_files /en/index.html
+	}
+	handle @notbuilt {
+		header Retry-After 30
+		respond "The site is being built. Try again in a minute." 503
+	}
+
+	handle {
+		root * /site/current
+		file_server
+	}
+}

@@ -1,0 +1,23 @@
+---
+import ListPage from '../../../components/ListPage.astro'
+import { localePath, type Locale } from '../../../i18n/locales'
+import { t } from '../../../i18n/ui'
+import { everyLocale, listFor } from '../../../lib/paths'
+
+export const getStaticPaths = everyLocale
+const locale = Astro.params.locale as Locale
+const { availableLocales } = Astro.props
+const areas = await listFor('service-areas', locale)
+const services = await listFor<{ id: string | number; slug: string; title?: string | null; serviceArea?: { id: string | number } | null }>('services', locale)
+---
+<ListPage locale={locale} title={t(locale, 'services')} path="services/" availableLocales={availableLocales} items={areas} linkTo={(a) => ['services', a.slug]}>
+  {areas.map((a) => {
+    const inArea = services.filter((s) => s.serviceArea?.id === a.id)
+    return inArea.length > 0 && (
+      <section>
+        <h2>{a.title}</h2>
+        <ul>{inArea.map((s) => <li><a href={localePath(locale, 'services', a.slug, s.slug)}>{s.title}</a></li>)}</ul>
+      </section>
+    )
+  })}
+</ListPage>

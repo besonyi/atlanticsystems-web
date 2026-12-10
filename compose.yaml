@@ -1,0 +1,86 @@
+# Deployment of the whole site, e.g. by TriCore on `home` (http://atlanticsystems-web.lab).
+# `web` is the only service with an exposed port; everything else stays on the private network.
+#
+# Project variables (TriCore: project → Variables; mark the first three as secret):
+#   DB_PASSWORD             PostgreSQL password
+#   PAYLOAD_SECRET          long random string, signs editor logins
+#   REBUILD_WEBHOOK_SECRET  long random string, shared by the editor and the builder
+#   SITE_URL                public address, default http://atlanticsystems-web.lab
+#   PUBLIC_CAL_LINK         optional Cal.com link until it is set in the editor's site settings
+#
+# Local development does not use this file: see compose.dev.yaml and the README.
+services:
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    expose:
+      - "80"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - site:/site:ro
+    depends_on:
+      - cms
+      - builder
+
+  cms:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      target: cms
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URI: postgres://atlantic:${DB_PASSWORD:?set the DB_PASSWORD variable}@db:5432/atlanticsystems
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set the PAYLOAD_SECRET variable}
+      CMS_URL: ${SITE_URL:-http://atlanticsystems-web.lab}
+      PUBLIC_SITE_URL: ${SITE_URL:-http://atlanticsystems-web.lab}
+      REBUILD_WEBHOOK_URL: http://builder:4000/rebuild
+      REBUILD_WEBHOOK_SECRET: ${REBUILD_WEBHOOK_SECRET:?set the REBUILD_WEBHOOK_SECRET variable}
+    volumes:
+      - media:/app/apps/cms/media
+      - private:/app/apps/cms/private
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/globals/site-settings').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  builder:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      target: builder
+    restart: unless-stopped
+    environment:
+      CMS_URL: http://cms:3001
+      PUBLIC_SITE_URL: ${SITE_URL:-http://atlanticsystems-web.lab}
+      PUBLIC_CAL_LINK: ${PUBLIC_CAL_LINK:-}
+      REBUILD_WEBHOOK_SECRET: ${REBUILD_WEBHOOK_SECRET:?set the REBUILD_WEBHOOK_SECRET variable}
+      SITE_DIR: /site
+    volumes:
+      - site:/site
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: atlantic
+      POSTGRES_DB: atlanticsystems
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set the DB_PASSWORD variable}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atlantic -d atlanticsystems"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:
+  media:
+  private:
+  site:

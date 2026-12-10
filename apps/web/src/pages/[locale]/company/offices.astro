@@ -1,0 +1,21 @@
+---
+import Base from '../../../layouts/Base.astro'
+import type { Locale } from '../../../i18n/locales'
+import { t } from '../../../i18n/ui'
+import { cmsFind, isFilledIn } from '../../../lib/cms'
+import { everyLocale } from '../../../lib/paths'
+
+export const getStaticPaths = everyLocale
+const locale = Astro.params.locale as Locale
+const { availableLocales } = Astro.props
+type Office = { slug: string; city?: string | null; country?: string | null }
+const offices = (await cmsFind<Office>('offices', locale)).filter((o) => isFilledIn({ title: o.city }))
+---
+<Base locale={locale} title={t(locale, 'offices')} availableLocales={availableLocales} path="company/offices/">
+  <section class="wrap" style="padding-block: var(--space-6)">
+    <h1>{t(locale, 'offices')}</h1>
+    <!-- Side by side; neither is the head office (brief). -->
+    <ul class="side">{offices.map((o) => <li><strong>{o.city}</strong><br /><span class="muted">{o.country}</span></li>)}</ul>
+  </section>
+</Base>
+<style>.side { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-4); list-style: none; padding: 0; }</style>

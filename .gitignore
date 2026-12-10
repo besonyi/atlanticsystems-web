@@ -1,0 +1,18 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+.next/
+.astro/
+apps/cms/media/
+apps/cms/private/
+.superpowers/
+.taste-skill/chrome-*
+shots/
+*.log
+.DS_Store
+# Design skill: keep the deal history and waivers, ignore browser profiles and check output
+.taste-skill/gate-*/
+.taste-skill/gate/
+.taste-skill/build.done.json

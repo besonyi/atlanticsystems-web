@@ -1,0 +1,26 @@
+/* Brief: dark navy-black grounds, light grey text, bright tech blue highlights, deeper blue buttons.
+   The palette itself is set once in Base.astro (start.mjs brand, as printed); these names map the
+   scaffold's tokens onto it, for the pages not designed yet. */
+:root {
+  --c-bg: var(--p-bg);
+  --c-surface: var(--p-surface);
+  --c-ink: var(--p-ink);
+  --c-ink-muted: #a3b1c2;
+  --c-accent: var(--p-accent);
+  --c-button: #1e5fa8;
+  --c-line: color-mix(in oklab, var(--p-ink) 14%, transparent);
+
+  --font-sans: var(--font-text);
+
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-h3: 1.25rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --space-6: 4rem;
+  --space-7: 6rem;
+}

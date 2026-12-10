@@ -1,0 +1,102 @@
+---
+import { localePath, type Locale } from '../i18n/locales'
+import { t } from '../i18n/ui'
+import { p } from '../i18n/pages'
+import { cmsFind, isFilledIn } from '../lib/cms'
+import { PUBLIC_EMAIL } from '../lib/settings'
+import { PHOTOS, type PhotoName } from '../lib/photos'
+import BookACall from './BookACall.astro'
+import LanguageSwitcher from './LanguageSwitcher.astro'
+
+interface Props {
+  locale: Locale
+  path: string
+  availableLocales: Locale[]
+  /** Stand-in photographs the page shows: credited in the one footer line. */
+  photos?: PhotoName[]
+}
+const { locale, path, availableLocales, photos = [] } = Astro.props
+type Office = { slug: string; city?: string | null; country?: string | null }
+type Named = { slug: string; title?: string | null }
+const OFFICE_ORDER = ['chisinau', 'bucharest']
+const offices = (await cmsFind<Office>('offices', locale))
+  .filter((o) => isFilledIn({ title: o.city }))
+  .sort((a, b) => OFFICE_ORDER.indexOf(a.slug) - OFFICE_ORDER.indexOf(b.slug))
+const legal = (await cmsFind<Named>('legal-pages', locale)).filter(isFilledIn)
+const areas = (await cmsFind<Named & { order?: number }>('service-areas', locale)).filter(isFilledIn)
+const products = (await cmsFind<Named>('products', locale)).filter(isFilledIn)
+const credited = [...new Set(photos)].map((n) => PHOTOS[n])
+const year = 2026
+---
+<!-- Dealt close: close-word; footer: footer-columns. -->
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">{p(locale, 'closeH2')}</h2><p class="t-lead">{p(locale, 'closeLine')}</p></div>
+        <BookACall locale={locale} arrow />
+      </div>
+      <p class="close__word" aria-hidden="true">Atlantic Systems</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href={localePath(locale)}><span class="mark" data-mark="stack" aria-hidden="true"></span>Atlantic Systems</a>
+          <p class="footer__lede">Atlantic Systems · {t(locale, 'tagline')}</p>
+          <p><a class="link" href={`mailto:${PUBLIC_EMAIL}`}>{PUBLIC_EMAIL}</a></p>
+          {offices.length > 0 && (
+            <ul class="footer__offices" aria-label={t(locale, 'offices')}>
+              {offices.map((o) => <li>{o.city}{o.country ? `, ${o.country}` : ''}</li>)}
+            </ul>
+          )}
+        </div>
+        <div class="span-2 footer__col">
+          <h3>{t(locale, 'services')}</h3>
+          <ul>
+            {areas.map((a) => <li><a href={localePath(locale, 'services', a.slug)}>{a.title}</a></li>)}
+            {areas.length === 0 && <li><a href={localePath(locale, 'services')}>{t(locale, 'services')}</a></li>}
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>{t(locale, 'products')}</h3>
+          <ul>
+            {products.map((x) => <li><a href={localePath(locale, 'products', x.slug)}>{x.title}</a></li>)}
+            <li><a href={localePath(locale, 'industries')}>{t(locale, 'industries')}</a></li>
+            <li><a href={localePath(locale, 'work')}>{t(locale, 'work')}</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>{t(locale, 'company')}</h3>
+          <ul>
+            <li><a href={localePath(locale, 'company')}>{t(locale, 'company')}</a></li>
+            <li><a href={localePath(locale, 'company', 'leadership')}>{t(locale, 'leadership')}</a></li>
+            <li><a href={localePath(locale, 'company', 'offices')}>{t(locale, 'offices')}</a></li>
+            <li><a href={localePath(locale, 'careers')}>{t(locale, 'careers')}</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>{t(locale, 'contact')}</h3>
+          <ul>
+            <li><a href={localePath(locale, 'contact')}>{t(locale, 'contact')}</a></li>
+            <li><a href={localePath(locale, 'trust-center')}>{t(locale, 'trustCenter')}</a></li>
+            <li><a href={localePath(locale, 'insights')}>{t(locale, 'insights')}</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; {year} SRL Atlantic Systems
+          {legal.length > 0 && (
+            <nav class="footer__legal-links" aria-label={t(locale, 'legal')}>
+              {legal.map((l) => <a href={localePath(locale, 'legal', l.slug)}>{l.title}</a>)}
+            </nav>
+          )}
+        </span>
+        <LanguageSwitcher locale={locale} path={path} availableLocales={availableLocales} class="lang--footer" />
+        <div class="socials"></div>
+        {credited.length > 0 && (
+          <p class="credits">{p(locale, 'credits')} <a href={localePath(locale, 'credits')}>{p(locale, 'creditsHeading')}</a></p>
+        )}
+      </div>
+    </div>
+  </div>
+</footer>
