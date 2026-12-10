@@ -8,6 +8,21 @@ import dotenv from 'dotenv'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import {
+  Articles,
+  Industries,
+  LegalPages,
+  Leaders,
+  Offices,
+  OpenRoles,
+  Products,
+  ServiceAreas,
+  Services,
+} from './collections/content'
+import { Certifications, Partners, PressMentions } from './collections/proof'
+import { Applications, Cvs, Enquiries, IncidentReports } from './collections/submissions'
+import { SiteSettings } from './globals/SiteSettings'
+import { migrations } from './migrations'
 import { DEFAULT_LOCALE, LOCALES, LOCALE_LABELS } from './locales'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -22,7 +37,27 @@ export default buildConfig({
     meta: { titleSuffix: ' · Atlantic Systems' },
     importMap: { baseDir: path.resolve(dirname) },
   },
-  collections: [Users, Media],
+  collections: [
+    ServiceAreas,
+    Services,
+    Industries,
+    Products,
+    Articles,
+    Leaders,
+    Offices,
+    OpenRoles,
+    LegalPages,
+    Certifications,
+    Partners,
+    PressMentions,
+    Enquiries,
+    IncidentReports,
+    Applications,
+    Cvs,
+    Media,
+    Users,
+  ],
+  globals: [SiteSettings],
   localization: {
     locales: LOCALES.map((code) => ({ code, label: LOCALE_LABELS[code] })),
     defaultLocale: DEFAULT_LOCALE,
@@ -36,6 +71,8 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URI || '' },
+    // Development pushes the schema; production applies the committed migrations on start.
+    prodMigrations: migrations,
   }),
   sharp,
 })
