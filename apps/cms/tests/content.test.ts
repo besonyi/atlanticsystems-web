@@ -59,6 +59,36 @@ describe('articles', () => {
   })
 })
 
+describe('approving leader', () => {
+  it('refuses a leader who is not published', async () => {
+    const draftLeader = await payload.create({
+      collection: 'leaders',
+      draft: true,
+      data: { slug: 'draft-leader', name: 'Draft Leader', _status: 'draft' } as never,
+    })
+    await expect(
+      payload.create({
+        collection: 'articles',
+        locale: 'en',
+        data: { slug: 'needs-real-leader', title: 'Needs a real leader', serviceArea: cybersecurity, author: draftLeader.id, _status: 'published' } as never,
+      }),
+    ).rejects.toMatchObject({ name: 'ValidationError' })
+  })
+
+  it('refuses to delete a leader whose articles are published', async () => {
+    const leader = await payload.create({
+      collection: 'leaders',
+      data: { slug: 'stefan-bistritchi', name: 'Ștefan Bîstrițchi', _status: 'published' } as never,
+    })
+    await payload.create({
+      collection: 'articles',
+      locale: 'en',
+      data: { slug: 'modernising-legacy-systems', title: 'Modernising legacy systems', serviceArea: cybersecurity, author: leader.id, _status: 'published' } as never,
+    })
+    await expect(payload.delete({ collection: 'leaders', id: leader.id })).rejects.toThrow(/published articles/)
+  })
+})
+
 describe('languages', () => {
   it('keeps a locale empty when not filled in', async () => {
     const fr = await payload.findByID({

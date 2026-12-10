@@ -15,6 +15,17 @@ export const Users: CollectionConfig = {
     delete: isAdmin,
     admin: ({ req }) => Boolean(req.user),
   },
+  hooks: {
+    beforeChange: [
+      // The very first account (create-first-user in the admin) is the admin; later ones default to editor.
+      async ({ data, operation, req }) => {
+        if (operation !== 'create') return data
+        const { totalDocs } = await req.payload.count({ collection: 'users', overrideAccess: true, req })
+        if (totalDocs === 0) return { ...data, role: 'admin' }
+        return data
+      },
+    ],
+  },
   fields: [
     { name: 'name', type: 'text' },
     {

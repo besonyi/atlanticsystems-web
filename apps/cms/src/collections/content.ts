@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig } from 'payload'
 import { contentCollection } from '../fields'
 
 export const ServiceAreas = contentCollection({
@@ -52,14 +52,23 @@ export const Articles: CollectionConfig = contentCollection({
       type: 'relationship',
       relationTo: 'leaders',
       admin: { description: 'The leader who reviewed and approved this article. Required to publish.' },
-      validate: (value: unknown, { data }: { data: Partial<{ _status: string }> }) =>
-        data?._status === 'published' && !value ? 'An article needs the approving leader before it can be published.' : true,
+      validate: async (value: unknown, { data, req }: { data: Partial<{ _status: string }>; req: { payload: import('payload').Payload } }) => {
+        if (data?._status !== 'published') return true
+        if (!value) return 'An article needs the approving leader before it can be published.'
+        const id = typeof value === 'object' ? (value as { id: string | number }).id : (value as string | number)
+        const leader = await req.payload
+          .findByID({ collection: 'leaders', id, depth: 0, draft: false, overrideAccess: true })
+          .catch(() => null)
+        return (leader as { _status?: string } | null)?._status === 'published'
+          ? true
+          : 'The approving leader must have a published profile.'
+      },
     },
     { name: 'publishedAt', type: 'date', admin: { position: 'sidebar' } },
   ],
 })
 
-export const Leaders = contentCollection({
+const LeadersBase = contentCollection({
   slug: 'leaders',
   group: 'Company',
   singular: 'Leader',
@@ -71,6 +80,27 @@ export const Leaders = contentCollection({
     { name: 'photo', type: 'upload', relationTo: 'media' },
   ],
 })
+
+/** A leader whose articles are live cannot be deleted: the byline would vanish. */
+export const Leaders: CollectionConfig = {
+  ...LeadersBase,
+  hooks: {
+    ...LeadersBase.hooks,
+    beforeDelete: [
+      async ({ id, req }) => {
+        const { totalDocs } = await req.payload.count({
+          collection: 'articles',
+          where: { and: [{ author: { equals: id } }, { _status: { equals: 'published' } }] },
+          overrideAccess: true,
+          req,
+        })
+        if (totalDocs > 0) {
+          throw new APIError(`This leader has ${totalDocs} published articles. Unpublish or reassign them first.`, 409, null, true)
+        }
+      },
+    ],
+  },
+}
 
 export const Offices = contentCollection({
   slug: 'offices',

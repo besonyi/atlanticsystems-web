@@ -11,6 +11,12 @@ export async function getTestPayload(): Promise<Payload> {
     if (collection.startsWith('payload-')) continue
     await payload.delete({ collection, where: { id: { exists: true } }, overrideAccess: true })
   }
+  // The first user always becomes an admin; create it here so tests get the roles they ask for.
+  await payload.create({
+    collection: 'users',
+    data: { email: 'bootstrap@test.local', password: 'correct horse battery staple', role: 'admin' } as never,
+    overrideAccess: true,
+  })
   return payload
 }
 
