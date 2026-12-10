@@ -44,6 +44,25 @@ describe('seed', () => {
     expect((docs[0] as { relatedServiceArea?: { slug: string } }).relatedServiceArea?.slug).toBe('government-defence')
   })
 
+  it('names both offices in every language', async () => {
+    const expected = {
+      en: ['Chișinău', 'Bucharest'],
+      ro: ['Chișinău', 'București'],
+      ru: ['Кишинёв', 'Бухарест'],
+      fr: ['Chișinău', 'Bucarest'],
+    } as const
+    for (const [locale, cities] of Object.entries(expected)) {
+      const { docs } = await payload.find({
+        collection: 'offices',
+        locale: locale as keyof typeof expected,
+        fallbackLocale: false,
+        overrideAccess: false,
+        sort: 'slug',
+      })
+      expect(docs.map((d) => (d as { city?: string }).city).sort()).toEqual([...cities].sort())
+    }
+  })
+
   it('never mentions aviation or travel', async () => {
     for (const collection of ['service-areas', 'services', 'industries', 'products', 'open-roles'] as const) {
       const { docs } = await payload.find({ collection, limit: 0, draft: true })

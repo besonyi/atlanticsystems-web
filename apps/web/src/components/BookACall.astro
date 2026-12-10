@@ -1,0 +1,16 @@
+---
+import type { Locale } from '../i18n/locales'
+import { t } from '../i18n/ui'
+import { calLink } from '../lib/settings'
+
+interface Props {
+  locale: Locale
+  kind?: 'intro' | 'demo'
+  class?: string
+}
+const { locale, kind = 'intro', class: className } = Astro.props
+const href = await calLink(kind)
+---
+<a class:list={['button', className]} href={href} data-cal-kind={kind}>
+  {kind === 'demo' ? t(locale, 'requestADemo') : t(locale, 'bookACall')}
+</a>

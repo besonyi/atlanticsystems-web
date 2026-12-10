@@ -53,7 +53,10 @@ export async function seed(payload: Payload): Promise<void> {
   }
 
   for (const o of data.offices) {
-    await upsert(payload, 'offices', o.slug, { city: o.city, country: o.country, order: 0 }, 'published')
+    const id = await upsert(payload, 'offices', o.slug, { ...o.names.en, order: 0 }, 'published')
+    for (const locale of ['ro', 'ru', 'fr'] as const) {
+      await payload.update({ collection: 'offices', id, locale, data: { ...o.names[locale], _status: 'published' } as never })
+    }
   }
 
   order = 0

@@ -1,0 +1,46 @@
+---
+import '../styles/global.css'
+import { localePath, type Locale } from '../i18n/locales'
+import { t } from '../i18n/ui'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+
+interface Props {
+  locale: Locale
+  title: string
+  description?: string
+  /** Languages in which this page exists; drives hreflang and the switcher. */
+  availableLocales: Locale[]
+  /** Path without the locale, e.g. 'services/cybersecurity/'. Empty for home. */
+  path: string
+}
+const { locale, title, description, availableLocales, path } = Astro.props
+const site = Astro.site ?? new URL('https://atlanticsystems.eu')
+const abs = (l: Locale) => new URL(localePath(l, path), site).toString()
+const fullTitle = `${title} · Atlantic Systems · ${t(locale, 'tagline')}`
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    {description && <meta name="description" content={description} />}
+    <meta name="theme-color" content="#04070c" />
+    <link rel="canonical" href={abs(locale)} />
+    {availableLocales.map((l) => <link rel="alternate" hreflang={l} href={abs(l)} />)}
+    {availableLocales.includes('en') && <link rel="alternate" hreflang="x-default" href={abs('en')} />}
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:url" content={abs(locale)} />
+    <meta property="og:locale" content={locale} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t(locale, 'skipToContent')}</a>
+    <Header locale={locale} path={path} availableLocales={availableLocales} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+  </body>
+</html>

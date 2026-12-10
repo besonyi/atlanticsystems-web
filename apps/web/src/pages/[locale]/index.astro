@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro'
+import { LOCALES, type Locale } from '../../i18n/locales'
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }))
+}
+const locale = Astro.params.locale as Locale
+---
+<Base locale={locale} title="Atlantic Systems" availableLocales={[...LOCALES]} path="">
+  <section class="wrap"><h1>Atlantic Systems</h1></section>
+</Base>

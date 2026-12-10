@@ -43,10 +43,27 @@ export const leaders = [
   { slug: 'catalin-moraru', name: 'Catalin Moraru' },
 ] as const
 
-// Listed side by side: equal order, neither is the head office.
+// Listed side by side: equal order, neither is the head office. City and country
+// names are proper names, so they are given in every language.
 export const offices = [
-  { slug: 'chisinau', city: 'Chișinău', country: 'Republic of Moldova' },
-  { slug: 'bucharest', city: 'Bucharest', country: 'Romania' },
+  {
+    slug: 'chisinau',
+    names: {
+      en: { city: 'Chișinău', country: 'Republic of Moldova' },
+      ro: { city: 'Chișinău', country: 'Republica Moldova' },
+      ru: { city: 'Кишинёв', country: 'Республика Молдова' },
+      fr: { city: 'Chișinău', country: 'République de Moldavie' },
+    },
+  },
+  {
+    slug: 'bucharest',
+    names: {
+      en: { city: 'Bucharest', country: 'Romania' },
+      ro: { city: 'București', country: 'România' },
+      ru: { city: 'Бухарест', country: 'Румыния' },
+      fr: { city: 'Bucarest', country: 'Roumanie' },
+    },
+  },
 ] as const
 
 // Drafts: the details come from Adrian.

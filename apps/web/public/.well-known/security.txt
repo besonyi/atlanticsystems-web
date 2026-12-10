@@ -1,0 +1,5 @@
+Contact: mailto:security@atlanticsystems.eu
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en, ro, ru, fr
+Canonical: https://atlanticsystems.eu/.well-known/security.txt
+Policy: https://atlanticsystems.eu/en/legal/responsible-disclosure/

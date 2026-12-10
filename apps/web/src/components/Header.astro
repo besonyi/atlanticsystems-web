@@ -1,0 +1,51 @@
+---
+import { localePath, type Locale } from '../i18n/locales'
+import { t, type UiKey } from '../i18n/ui'
+import BookACall from './BookACall.astro'
+import LanguageSwitcher from './LanguageSwitcher.astro'
+
+interface Props {
+  locale: Locale
+  path: string
+  availableLocales: Locale[]
+}
+const { locale, path, availableLocales } = Astro.props
+
+// The brief's order: services first, then the product, then proof, people and trust.
+const NAV: [UiKey, string][] = [
+  ['services', 'services'],
+  ['industries', 'industries'],
+  ['products', 'products'],
+  ['work', 'work'],
+  ['insights', 'insights'],
+  ['company', 'company'],
+  ['careers', 'careers'],
+  ['trustCenter', 'trust-center'],
+]
+---
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href={localePath(locale)}>
+      <span class="name">Atlantic Systems</span>
+      <span class="tagline">· {t(locale, 'tagline')}</span>
+    </a>
+    <nav aria-label={t(locale, 'menu')}>
+      <ul class="nav">
+        {NAV.map(([key, seg]) => (
+          <li><a href={localePath(locale, seg)} aria-current={path.startsWith(seg) ? 'page' : undefined}>{t(locale, key)}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <LanguageSwitcher locale={locale} path={path} availableLocales={availableLocales} />
+    <BookACall locale={locale} />
+  </div>
+</header>
+<style>
+  .site-header { border-bottom: 1px solid var(--c-line); }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-height: 72px; }
+  .brand { color: var(--c-ink); text-decoration: none; font-weight: 600; display: inline-flex; gap: 0.35em; align-items: baseline; min-height: 44px; align-items: center; }
+  .tagline { color: var(--c-ink-muted); font-weight: 400; }
+  .nav { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); list-style: none; margin: 0 auto 0 0; padding: 0; }
+  .nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--c-ink-muted); text-decoration: none; }
+  .nav a:hover, .nav a[aria-current] { color: var(--c-ink); }
+</style>

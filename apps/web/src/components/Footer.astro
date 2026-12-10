@@ -1,0 +1,47 @@
+---
+import { localePath, type Locale } from '../i18n/locales'
+import { t } from '../i18n/ui'
+import { cmsFind, isFilledIn } from '../lib/cms'
+import { PUBLIC_EMAIL } from '../lib/settings'
+
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+type Office = { slug: string; city?: string | null; country?: string | null }
+type Legal = { slug: string; title?: string | null }
+const offices = (await cmsFind<Office>('offices', locale)).filter((o) => isFilledIn({ title: o.city }))
+const legal = (await cmsFind<Legal>('legal-pages', locale)).filter(isFilledIn)
+---
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div>
+      <p class="brand">Atlantic Systems · {t(locale, 'tagline')}</p>
+      <p><a href={`mailto:${PUBLIC_EMAIL}`}>{PUBLIC_EMAIL}</a></p>
+    </div>
+    {offices.length > 0 && (
+      <div>
+        <h2 class="label">{t(locale, 'offices')}</h2>
+        <ul class="offices">
+          {offices.map((o) => <li>{o.city}{o.country ? `, ${o.country}` : ''}</li>)}
+        </ul>
+      </div>
+    )}
+    {legal.length > 0 && (
+      <nav aria-label={t(locale, 'legal')}>
+        <ul class="links">
+          {legal.map((l) => <li><a href={localePath(locale, 'legal', l.slug)}>{l.title}</a></li>)}
+        </ul>
+      </nav>
+    )}
+  </div>
+</footer>
+<style>
+  .site-footer { border-top: 1px solid var(--c-line); padding: var(--space-6) 0; margin-top: var(--space-7); color: var(--c-ink-muted); font-size: var(--fs-small); }
+  .grid { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+  .brand { color: var(--c-ink); font-weight: 600; }
+  .label { font-size: var(--fs-small); color: var(--c-ink); margin-bottom: var(--space-2); }
+  .offices { display: flex; gap: var(--space-4); list-style: none; margin: 0; padding: 0; }
+  .links { list-style: none; margin: 0; padding: 0; }
+  .links a { display: inline-flex; min-height: 44px; align-items: center; color: var(--c-ink-muted); }
+</style>
