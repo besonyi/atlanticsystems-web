@@ -1,5 +1,8 @@
 import type { Access, CollectionConfig, Field } from 'payload'
 import { isLoggedIn, publishedOrLoggedIn } from '../access'
+import { rebuildAfterChange, rebuildAfterDelete } from '../hooks/triggerRebuild'
+
+const rebuildHooks = { afterChange: [rebuildAfterChange], afterDelete: [rebuildAfterDelete] }
 
 /** Anyone may read items switched on; logged-in users see all. */
 const shownOrLoggedIn: Access = ({ req }) => (req.user ? true : { showOnSite: { equals: true } })
@@ -21,6 +24,7 @@ const shownCollection = (slug: string, singular: string, plural: string, extra: 
   labels: { singular, plural },
   admin: { group: 'Proof', useAsTitle: 'name' },
   access: { read: shownOrLoggedIn, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
+  hooks: rebuildHooks,
   fields: [...shownFields(), ...extra],
 })
 
@@ -35,6 +39,7 @@ export const Certifications: CollectionConfig = {
   slug: 'certifications',
   admin: { group: 'Proof', useAsTitle: 'standard' },
   versions: { drafts: true },
+  hooks: rebuildHooks,
   access: { read: publishedOrLoggedIn, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
   fields: [
     {

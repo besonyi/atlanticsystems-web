@@ -1,0 +1,65 @@
+// Only facts from atlantic-systems-website-brief.md. English only: the other languages
+// are filled in by the translations, and stay unpublished until then (ADR 0002).
+
+export const serviceAreas = [
+  { slug: 'cybersecurity', title: 'Cybersecurity', order: 1 },
+  { slug: 'software-engineering', title: 'Software Engineering', order: 2 },
+  { slug: 'government-defence', title: 'Government & Defence', order: 3 },
+] as const
+
+export const services = [
+  { area: 'cybersecurity', slug: 'security-operations-monitoring', title: 'Security operations & monitoring' },
+  { area: 'cybersecurity', slug: 'penetration-testing-red-team', title: 'Penetration testing & red team' },
+  { area: 'cybersecurity', slug: 'compliance', title: 'Compliance' },
+  { area: 'cybersecurity', slug: 'incident-response', title: 'Incident response' },
+  { area: 'cybersecurity', slug: 'cloud-security', title: 'Cloud security' },
+  { area: 'cybersecurity', slug: 'industrial-systems-security', title: 'Industrial systems security' },
+  { area: 'software-engineering', slug: 'critical-systems', title: 'Critical systems' },
+  { area: 'software-engineering', slug: 'cloud-platform-engineering', title: 'Cloud & platform engineering' },
+  { area: 'software-engineering', slug: 'data-ai', title: 'Data & AI' },
+  { area: 'software-engineering', slug: 'legacy-modernisation', title: 'Legacy modernisation' },
+  { area: 'government-defence', slug: 'critical-infrastructure-energy', title: 'Critical infrastructure & energy' },
+] as const
+
+export const industries = [
+  { slug: 'government-defence', title: 'Government & Defence', relatedServiceArea: 'government-defence' },
+  { slug: 'critical-infrastructure-energy', title: 'Critical Infrastructure & Energy' },
+  { slug: 'financial-services', title: 'Financial Services' },
+  { slug: 'healthcare', title: 'Healthcare' },
+  { slug: 'technology-software', title: 'Technology & Software' },
+] as const
+
+export const products = [
+  {
+    slug: 'iris-defence',
+    title: 'Iris Defence',
+    summary: 'Cyber attack simulation and security posture assessment.',
+  },
+] as const
+
+export const leaders = [
+  { slug: 'adrian-manole', name: 'Adrian Manole' },
+  { slug: 'stefan-bistritchi', name: 'Ștefan Bîstrițchi' },
+  { slug: 'catalin-moraru', name: 'Catalin Moraru' },
+] as const
+
+// Listed side by side: equal order, neither is the head office.
+export const offices = [
+  { slug: 'chisinau', city: 'Chișinău', country: 'Republic of Moldova' },
+  { slug: 'bucharest', city: 'Bucharest', country: 'Romania' },
+] as const
+
+// Drafts: the details come from Adrian.
+export const openRoles = [
+  { slug: 'security-engineer-pentester', title: 'Security engineer / pentester' },
+  { slug: 'soc-analyst', title: 'SOC analyst' },
+  { slug: 'full-stack-backend-engineer', title: 'Full-stack / backend engineer' },
+  { slug: 'sales-business-development', title: 'Sales / business development' },
+] as const
+
+// Drafts: titles only, the texts are still to be written.
+export const legalPages = [
+  { slug: 'privacy', title: 'Privacy' },
+  { slug: 'terms', title: 'Terms' },
+  { slug: 'responsible-disclosure', title: 'Responsible Disclosure' },
+] as const

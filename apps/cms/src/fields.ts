@@ -1,6 +1,7 @@
 import type { CollectionConfig, Field } from 'payload'
 import { lexicalHTMLField } from '@payloadcms/richtext-lexical'
 import { isLoggedIn, publishedOrLoggedIn } from './access'
+import { rebuildAfterChange, rebuildAfterDelete } from './hooks/triggerRebuild'
 
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -71,6 +72,7 @@ export function contentCollection(args: ContentArgs): CollectionConfig {
     },
     versions: { drafts: true },
     defaultSort: 'order',
+    hooks: { afterChange: [rebuildAfterChange], afterDelete: [rebuildAfterDelete] },
     access: {
       read: publishedOrLoggedIn,
       create: isLoggedIn,
